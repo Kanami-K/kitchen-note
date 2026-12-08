@@ -7,7 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 // 今日の献立の処理担当
 @Service
@@ -15,15 +18,39 @@ public class MenuService {
 
     private final MenuItemRepository menuItemRepository;
     private final RecipeService recipeService;
+    private final QuantityCalculator quantityCalculator;
 
-    public MenuService(MenuItemRepository menuItemRepository, RecipeService recipeService) {
+    public MenuService(MenuItemRepository menuItemRepository,
+                       RecipeService recipeService,
+                       QuantityCalculator quantityCalculator) {
         this.menuItemRepository = menuItemRepository;
         this.recipeService = recipeService;
+        this.quantityCalculator = quantityCalculator;
     }
 
     // 今日の献立を取り出す。LocalDate.now()は「今日の日付」
     public List<MenuItem> findToday() {
         return menuItemRepository.findByMenuDateOrderById(LocalDate.now());
+    }
+
+    // 献立の料理に必要な材料を、全部まとめる
+    public Map<String, String> calculateNeeded(List<MenuItem> items) {
+        // 1. 材料名ごとに、分量を集める(例:醤油 → 大さじ3、大さじ1)
+        Map<String, List<String>> quantities = new LinkedHashMap<>();
+        for (MenuItem item : items) {
+            // 献立に入れた人数で計算した材料を、1つずつ見る
+            for (IngredientAmount row : recipeService.calculateIngredients(item.getRecipe(), item.getServings())) {
+                // その材料が初めてなら、空のリストを用意してから分量を入れる
+                quantities.computeIfAbsent(row.name(), name -> new ArrayList<>()).add(row.quantity());
+            }
+        }
+
+        // 2. 集めた分量を、材料ごとに合計する(例:醤油 → 大さじ4)
+        Map<String, String> needed = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> entry : quantities.entrySet()) {
+            needed.put(entry.getKey(), quantityCalculator.total(entry.getValue()));
+        }
+        return needed;
     }
 
     // 今日の献立に追加する

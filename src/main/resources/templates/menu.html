@@ -25,6 +25,18 @@
     </li>
 </ul>
 
+<!-- 材料が1つでもあるときだけ表示する -->
+<div th:unless="${needed.isEmpty()}">
+    <h2>必要な材料</h2>
+    <table>
+        <!-- 材料の数だけくり返す。keyが材料名、valueが合計の分量 -->
+        <tr th:each="entry : ${needed}">
+            <td th:text="${entry.key}">材料名</td>
+            <td><strong th:text="${entry.value}">分量</strong></td>
+        </tr>
+    </table>
+</div>
+
 <p><a th:href="@{/recipes}">一覧からレシピを選ぶ</a></p>
 </body>
 </html>

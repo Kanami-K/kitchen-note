@@ -1,5 +1,6 @@
 package org.example.kitchennote.controller;
 
+import org.example.kitchennote.entity.MenuItem;
 import org.example.kitchennote.service.MenuService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -8,6 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 // 今日の献立の受付
 @Controller
@@ -22,7 +25,10 @@ public class MenuController {
     // 今日の献立を表示する
     @GetMapping("/menu")
     public String show(Model model) {
-        model.addAttribute("items", menuService.findToday());
+        List<MenuItem> items = menuService.findToday();
+        model.addAttribute("items", items);
+        // 必要な材料をまとめて、HTMLに渡す
+        model.addAttribute("needed", menuService.calculateNeeded(items));
         return "menu";
     }
 
