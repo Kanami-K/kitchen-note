@@ -1,0 +1,24 @@
+package org.example.kitchennote.form;
+
+import jakarta.validation.constraints.Size;
+
+// 材料1行分の入れ物
+public class IngredientForm {
+
+    // 材料名(例:鶏もも肉)
+    @Size(max = 100, message = "材料名は100文字以内で入力してください")
+    private String name;
+
+    // 分量(例:1枚)
+    @Size(max = 50, message = "分量は50文字以内で入力してください")
+    private String quantity;
+
+    public String getName() { return name; }
+    public void setName(String name) {
+        this.name = (name == null) ? null : name.strip();
+    }
+    public String getQuantity() { return quantity; }
+    public void setQuantity(String quantity) {
+        this.quantity = (quantity == null) ? null : quantity.strip();
+    }
+}

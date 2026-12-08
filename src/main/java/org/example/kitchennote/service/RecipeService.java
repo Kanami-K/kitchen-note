@@ -1,8 +1,12 @@
 package org.example.kitchennote.service;
 
 import org.example.kitchennote.entity.Category;
+import org.example.kitchennote.entity.Ingredient;
 import org.example.kitchennote.entity.Recipe;
+import org.example.kitchennote.entity.RecipeStep;
+import org.example.kitchennote.form.IngredientForm;
 import org.example.kitchennote.form.RecipeForm;
+import org.example.kitchennote.form.StepForm;
 import org.example.kitchennote.repository.CategoryRepository;
 import org.example.kitchennote.repository.RecipeRepository;
 import org.springframework.data.domain.Sort;
@@ -18,7 +22,6 @@ public class RecipeService {
     private final RecipeRepository recipeRepository;
     private final CategoryRepository categoryRepository;
 
-    // 使う部品が2つになったので、2つとも受け取る
     public RecipeService(RecipeRepository recipeRepository, CategoryRepository categoryRepository) {
         this.recipeRepository = recipeRepository;
         this.categoryRepository = categoryRepository;
@@ -48,7 +51,36 @@ public class RecipeService {
         recipe.setCategory(category);
         recipe.setServings(form.getServings());
 
-        // DBに保存する
+        // 材料を上から1行ずつ見ていく
+        int displayOrder = 1;
+        for (IngredientForm row : form.getIngredients()) {
+            // 材料名が空の行は、何もせずに次の行へ進む
+            if (row.getName() == null || row.getName().isBlank()) {
+                continue;
+            }
+            Ingredient ingredient = new Ingredient();
+            ingredient.setName(row.getName());
+            ingredient.setQuantity(row.getQuantity());
+            ingredient.setDisplayOrder(displayOrder);
+            recipe.addIngredient(ingredient);
+            // 番号を1つ増やす
+            displayOrder++;
+        }
+
+        // 作り方も同じように、上から1行ずつ見ていく
+        int stepNumber = 1;
+        for (StepForm row : form.getSteps()) {
+            if (row.getDescription() == null || row.getDescription().isBlank()) {
+                continue;
+            }
+            RecipeStep step = new RecipeStep();
+            step.setDescription(row.getDescription());
+            step.setStepNumber(stepNumber);
+            recipe.addStep(step);
+            stepNumber++;
+        }
+
+        // DBに保存する。材料と作り方も一緒に保存される
         recipeRepository.save(recipe);
     }
 }

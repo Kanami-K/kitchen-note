@@ -33,6 +33,30 @@
         <input type="number" th:field="*{servings}" min="1" required> 人分<br>
         <span th:errors="*{servings}" style="color: #b3354a">エラー</span>
     </p>
+
+    <h2>材料(1つ以上)</h2>
+    <p>使わない行は空のままで大丈夫です</p>
+    <p th:errors="*{ingredientEntered}" style="color: #b3354a">エラー</p>
+    <!-- 材料の行を15回くり返す。stat.indexは0から、stat.countは1から始まる番号 -->
+    <div th:each="row, stat : *{ingredients}">
+        <input type="text" th:field="*{ingredients[__${stat.index}__].name}"
+               th:aria-label="|材料名${stat.count}|" placeholder="材料名" maxlength="100">
+        <input type="text" th:field="*{ingredients[__${stat.index}__].quantity}"
+               th:aria-label="|分量${stat.count}|" placeholder="分量" maxlength="50">
+        <span th:errors="*{ingredients[__${stat.index}__].name}" style="color: #b3354a">エラー</span>
+        <span th:errors="*{ingredients[__${stat.index}__].quantity}" style="color: #b3354a">エラー</span>
+    </div>
+
+    <h2>作り方(1つ以上)</h2>
+    <p>上から順に番号がつきます</p>
+    <p th:errors="*{stepEntered}" style="color: #b3354a">エラー</p>
+    <!-- 作り方の行を10回くり返す -->
+    <div th:each="row, stat : *{steps}">
+        <span th:text="${stat.count}">1</span>
+        <textarea th:field="*{steps[__${stat.index}__].description}"
+                  th:aria-label="|作り方${stat.count}|" rows="2" cols="50" maxlength="2000"></textarea>
+        <span th:errors="*{steps[__${stat.index}__].description}" style="color: #b3354a">エラー</span>
+    </div>
     <button type="submit">保存</button>
     <a th:href="@{/recipes}">キャンセル</a>
 </form>
