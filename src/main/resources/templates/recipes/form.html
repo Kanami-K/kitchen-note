@@ -13,7 +13,9 @@
     <p>
         <label for="name">料理名(必須)</label><br>
         <!-- th:field:RecipeFormのnameとつなぐ -->
-        <input type="text" th:field="*{name}" maxlength="255" required>
+        <input type="text" th:field="*{name}" maxlength="255" required><br>
+        <!-- th:errors:エラーがあるときだけ、メッセージを表示する -->
+        <span th:errors="*{name}" style="color: #b3354a">エラー</span>
     </p>
     <p>
         <label for="categoryId">カテゴリ(必須)</label><br>
@@ -23,11 +25,13 @@
             <option th:each="category : ${categories}"
                     th:value="${category.id}"
                     th:text="${category.name}">主菜</option>
-        </select>
+        </select><br>
+        <span th:errors="*{categoryId}" style="color: #b3354a">エラー</span>
     </p>
     <p>
         <label for="servings">お手本は何人分?(必須)</label><br>
-        <input type="number" th:field="*{servings}" min="1" required> 人分
+        <input type="number" th:field="*{servings}" min="1" required> 人分<br>
+        <span th:errors="*{servings}" style="color: #b3354a">エラー</span>
     </p>
     <button type="submit">保存</button>
     <a th:href="@{/recipes}">キャンセル</a>

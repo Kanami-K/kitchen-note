@@ -1,9 +1,11 @@
 package org.example.kitchennote.controller;
 
+import jakarta.validation.Valid;
 import org.example.kitchennote.form.RecipeForm;
 import org.example.kitchennote.service.RecipeService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,9 +38,20 @@ public class RecipeController {
     }
 
     // 登録画面で「保存」が押されたら動く
-    // @ModelAttribute:入力内容をRecipeFormに入れて受け取る
+    // @Valid:RecipeFormに書いたルールでチェックする
+    // BindingResult:チェックの結果が入る。必ずRecipeFormのすぐ後ろに書く
     @PostMapping("/recipes")
-    public String create(@ModelAttribute RecipeForm recipeForm, RedirectAttributes redirectAttributes) {
+    public String create(@Valid @ModelAttribute RecipeForm recipeForm,
+                         BindingResult bindingResult,
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
+        // エラーがあれば、保存せずに登録画面をもう一度表示する
+        if (bindingResult.hasErrors()) {
+            // カテゴリの選択肢は、もう一度渡す必要がある
+            model.addAttribute("categories", recipeService.findAllCategories());
+            return "recipes/form";
+        }
+
         recipeService.create(recipeForm);
         // 移動先の画面で、1回だけ表示するメッセージ
         redirectAttributes.addFlashAttribute("message", "レシピを登録しました");
