@@ -13,14 +13,27 @@
 <h1 th:text="${recipe.name}">料理名</h1>
 <p th:if="${recipe.favorite}">★ お気に入り</p>
 
-<h2 th:text="|材料(${recipe.servings}人分)|">材料</h2>
-<ul>
-    <!-- 材料の数だけくり返す -->
-    <li th:each="ingredient : ${recipe.ingredients}">
-        <span th:text="${ingredient.name}">材料名</span>
-        <span th:text="${ingredient.quantity}">分量</span>
-    </li>
-</ul>
+<h2>材料</h2>
+<!-- 「計算する」を押すと、URLに ?servings=3 のような人数がつく -->
+<form th:action="@{/recipes/{id}(id=${recipe.id})}" method="get">
+    <label for="servings">作る量</label>
+    <input type="number" id="servings" name="servings" th:value="${servings}" min="1" required> 人分
+    <button type="submit">計算する</button>
+</form>
+
+<table>
+    <tr>
+        <th>材料名</th>
+        <th th:text="|お手本(${recipe.servings}人分)|">お手本</th>
+        <th th:text="|作る量(${servings}人分)|">作る量</th>
+    </tr>
+    <!-- 材料の数だけ行をくり返す -->
+    <tr th:each="row : ${ingredients}">
+        <td th:text="${row.name()}">材料名</td>
+        <td th:text="${row.baseQuantity()}">お手本の分量</td>
+        <td><strong th:text="${row.quantity()}">作る分量</strong></td>
+    </tr>
+</table>
 
 <h2>作り方</h2>
 <!-- olは、1、2、3と番号がつくリスト -->

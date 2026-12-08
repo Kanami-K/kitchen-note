@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 // @Service:「これは処理担当のクラスです」とSpringに知らせる目印
@@ -23,10 +24,14 @@ public class RecipeService {
 
     private final RecipeRepository recipeRepository;
     private final CategoryRepository categoryRepository;
+    private final QuantityCalculator quantityCalculator;
 
-    public RecipeService(RecipeRepository recipeRepository, CategoryRepository categoryRepository) {
+    public RecipeService(RecipeRepository recipeRepository,
+                         CategoryRepository categoryRepository,
+                         QuantityCalculator quantityCalculator) {
         this.recipeRepository = recipeRepository;
         this.categoryRepository = categoryRepository;
+        this.quantityCalculator = quantityCalculator;
     }
 
     // レシピを全件、新しく登録した順に取り出す
@@ -39,6 +44,17 @@ public class RecipeService {
         // 見つからなければ「404(ない)」のエラーにする
         return recipeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    // 材料を1つずつ、作る人数に合わせて計算する
+    public List<IngredientAmount> calculateIngredients(Recipe recipe, int servings) {
+        List<IngredientAmount> result = new ArrayList<>();
+        for (Ingredient ingredient : recipe.getIngredients()) {
+            String quantity = quantityCalculator.calculate(
+                    ingredient.getQuantity(), recipe.getServings(), servings);
+            result.add(new IngredientAmount(ingredient.getName(), ingredient.getQuantity(), quantity));
+        }
+        return result;
     }
 
     // カテゴリを全件、ID順に取り出す(登録画面の選択肢に使う)

@@ -1,6 +1,7 @@
 package org.example.kitchennote.controller;
 
 import jakarta.validation.Valid;
+import org.example.kitchennote.entity.Recipe;
 import org.example.kitchennote.form.RecipeForm;
 import org.example.kitchennote.service.RecipeService;
 import org.springframework.stereotype.Controller;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 // @Controller:「これは受付のクラスです」とSpringに知らせる目印
@@ -39,10 +41,19 @@ public class RecipeController {
     }
 
     // 詳細画面を表示する。{id}には、レシピの番号が入る
+    // @RequestParam:URLの「?servings=3」の数字を受け取る。なくてもよい
     @GetMapping("/recipes/{id}")
-    public String detail(@PathVariable("id") Long id, Model model) {
-        // @PathVariable:URLの中の番号を受け取る
-        model.addAttribute("recipe", recipeService.findById(id));
+    public String detail(@PathVariable("id") Long id,
+                         @RequestParam(name = "servings", required = false) Integer servings,
+                         Model model) {
+        Recipe recipe = recipeService.findById(id);
+        // 人数が選ばれていないときは、お手本の人数にする
+        if (servings == null || servings < 1) {
+            servings = recipe.getServings();
+        }
+        model.addAttribute("recipe", recipe);
+        model.addAttribute("servings", servings);
+        model.addAttribute("ingredients", recipeService.calculateIngredients(recipe, servings));
         return "recipes/detail";
     }
 
