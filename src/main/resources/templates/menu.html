@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日の献立 | Kitchen Note</title>
+</head>
+<body>
+<h1>今日の献立</h1>
+
+<p th:if="${message}" th:text="${message}">メッセージ</p>
+
+<h2>作るもの</h2>
+<p th:if="${items.isEmpty()}">まだ何も入っていません</p>
+<ul th:unless="${items.isEmpty()}">
+    <!-- 献立に入れた料理の数だけくり返す -->
+    <li th:each="item : ${items}">
+        <!-- 献立に入れた人数のまま、詳細画面を開く -->
+        <a th:href="@{/recipes/{id}(id=${item.recipe.id}, servings=${item.servings})}"
+           th:text="${item.recipe.name}">料理名</a>
+        <span th:text="|(${item.recipe.category.name}、${item.servings}人分)|">カテゴリ、人数</span>
+        <form th:action="@{/menu/{id}/delete(id=${item.id})}" method="post" style="display: inline">
+            <button type="submit">外す</button>
+        </form>
+    </li>
+</ul>
+
+<p><a th:href="@{/recipes}">一覧からレシピを選ぶ</a></p>
+</body>
+</html>

@@ -12,6 +12,7 @@
 <p th:if="${message}" th:text="${message}">メッセージ</p>
 
 <p><a th:href="@{/recipes/new}">レシピを登録</a></p>
+<p><a th:href="@{/menu}">今日の献立</a></p>
 
 <!-- recipesが空のときだけ表示する -->
 <p th:if="${recipes.isEmpty()}">該当するレシピがありません</p>

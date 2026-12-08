@@ -19,6 +19,9 @@
     <label for="servings">作る量</label>
     <input type="number" id="servings" name="servings" th:value="${servings}" min="1" required> 人分
     <button type="submit">計算する</button>
+    <!-- 上の「作る量」の人数で、献立に追加する -->
+    <button type="submit" th:formaction="@{/menu}" formmethod="post"
+            name="recipeId" th:value="${recipe.id}">今日の献立に追加</button>
 </form>
 
 <table>
