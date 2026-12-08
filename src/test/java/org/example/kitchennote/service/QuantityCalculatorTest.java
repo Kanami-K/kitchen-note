@@ -3,6 +3,7 @@ package org.example.kitchennote.service;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.List;
 
 class QuantityCalculatorTest {
 
@@ -32,5 +33,21 @@ class QuantityCalculatorTest {
     void クイズの答え合わせ() {
         // しょうゆ大さじ4(2人分)を、3人分にすると?
         assertEquals("大さじ6", calculator.calculate("大さじ4", 2, 3));
+    }
+
+    @Test
+    void 同じ単位は合計する() {
+        assertEquals("大さじ3", calculator.total(List.of("大さじ2", "大さじ1")));
+        assertEquals("1と1/2個", calculator.total(List.of("1個", "1/2個")));
+    }
+
+    @Test
+    void 違う単位は合計せずに並べる() {
+        assertEquals("大さじ4 + 小さじ4", calculator.total(List.of("大さじ4", "小さじ4")));
+    }
+
+    @Test
+    void 少々は1回だけ表示する() {
+        assertEquals("少々", calculator.total(List.of("少々", "少々")));
     }
 }

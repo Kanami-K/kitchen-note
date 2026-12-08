@@ -5,6 +5,10 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,8 +29,7 @@ public class QuantityCalculator {
         }
 
         // 全角の数字などを半角にそろえる(「２」→「2」、「½」→「1/2」)
-        String text = Normalizer.normalize(
-                quantity.replaceAll("([½¼¾⅓⅔])", " $1"), Normalizer.Form.NFKC).replace('⁄', '/');
+        String text = toHalfWidth(quantity);
 
         // 数字を見つけるたびに計算して、置きかえる
         Matcher matcher = NUMBER.matcher(text);
@@ -79,5 +82,59 @@ public class QuantityCalculator {
         int digits = (amount < 1) ? 2 : 1;
         return BigDecimal.valueOf(amount).setScale(digits, RoundingMode.HALF_UP)
                 .stripTrailingZeros().toPlainString();
+    }
+
+    // 数字があった場所につける目印(画面からは入力できない文字)
+    private static final String MARK = "\u0000";
+
+    // 同じ単位の分量を合計する。例:「大さじ2」と「大さじ1」→「大さじ3」
+    public String total(List<String> quantities) {
+        // 「大さじ」などの単位ごとに、数字の合計を入れておく
+        Map<String, List<Double>> totals = new LinkedHashMap<>();
+
+        for (String quantity : quantities) {
+            if (quantity == null || quantity.isBlank()) {
+                continue;
+            }
+            // 「大さじ2」を、数字の「2」と単位の「大さじ」に分ける
+            Matcher matcher = NUMBER.matcher(toHalfWidth(quantity));
+            List<Double> numbers = new ArrayList<>();
+            StringBuilder unit = new StringBuilder();
+            while (matcher.find()) {
+                numbers.add(toNumber(matcher));
+                matcher.appendReplacement(unit, MARK);
+            }
+            matcher.appendTail(unit);
+            String key = unit.toString().replaceAll("\\s+", "");
+
+            // 同じ単位がもうあれば、数字を足す
+            List<Double> before = totals.get(key);
+            if (before != null) {
+                for (int i = 0; i < numbers.size(); i++) {
+                    numbers.set(i, before.get(i) + numbers.get(i));
+                }
+            }
+            totals.put(key, numbers);
+        }
+
+        // 単位ごとに文字に戻して、「 + 」でつなぐ
+        List<String> texts = new ArrayList<>();
+        for (Map.Entry<String, List<Double>> entry : totals.entrySet()) {
+            String text = entry.getKey();
+            for (double number : entry.getValue()) {
+                int position = text.indexOf(MARK);
+                String after = text.substring(position + 1);
+                boolean useDecimal = after.matches("(?s)[a-zA-Z].*");
+                text = text.substring(0, position) + format(number, useDecimal) + after;
+            }
+            texts.add(text);
+        }
+        return String.join(" + ", texts);
+    }
+
+    // 全角の数字などを半角にそろえる(「２」→「2」、「½」→「1/2」)
+    private String toHalfWidth(String quantity) {
+        return Normalizer.normalize(
+                quantity.replaceAll("([½¼¾⅓⅔])", " $1"), Normalizer.Form.NFKC).replace('⁄', '/');
     }
 }
