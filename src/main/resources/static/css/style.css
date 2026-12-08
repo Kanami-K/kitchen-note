@@ -1,0 +1,268 @@
+/* ===== 全体 ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #effaf8;
+    color: #23414a;
+    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+    line-height: 1.7;
+}
+
+a {
+    color: #0b6b66;
+}
+
+h1 {
+    margin: 0 0 20px;
+    font-size: 28px;
+}
+
+h2 {
+    margin: 28px 0 10px;
+    font-size: 20px;
+}
+
+/* 画面の中身。幅が広がりすぎないようにして、真ん中に置く */
+main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+}
+
+/* ===== 上の部分(ロゴとメニュー) ===== */
+.site-header {
+    background: #ffffff;
+}
+
+.header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.header-inner nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+}
+
+.header-inner nav a {
+    font-weight: 500;
+    text-decoration: none;
+}
+
+/* ミント色のチェック柄 */
+.gingham {
+    height: 24px;
+    background-image:
+            linear-gradient(90deg, rgba(95, 203, 193, 0.45) 50%, transparent 50%),
+            linear-gradient(rgba(95, 203, 193, 0.45) 50%, transparent 50%);
+    background-size: 24px 24px;
+}
+
+/* ===== ボタン ===== */
+button,
+.button {
+    display: inline-block;
+    min-height: 44px;
+    padding: 8px 22px;
+    border: 1px solid #0b6b66;
+    border-radius: 22px;
+    background: #0b6b66;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.6;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+    opacity: 0.85;
+}
+
+/* 黄色いボタン(登録、献立に追加) */
+.header-inner nav a.button-yellow,
+.button-yellow {
+    border-color: #ffe27a;
+    background: #ffe27a;
+    color: #23414a;
+    font-weight: 700;
+}
+
+/* 白いボタン(外す、お気に入り) */
+.button-white {
+    border-color: #5f918e;
+    background: #ffffff;
+    color: #23414a;
+    font-weight: 500;
+}
+
+/* 赤いボタン(削除) */
+.button-red {
+    border-color: #b3354a;
+    background: #b3354a;
+}
+
+/* ===== 入力欄 ===== */
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+    max-width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #5f918e;
+    border-radius: 14px;
+    background: #ffffff;
+    color: inherit;
+    font: inherit;
+}
+
+input[type="number"] {
+    width: 100px;
+}
+
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    accent-color: #0b6b66;
+}
+
+/* ===== 白い箱と黄色い箱 ===== */
+.card {
+    padding: 12px 20px;
+    border-radius: 20px;
+    background: #ffffff;
+}
+
+.card-yellow {
+    background: #fff4c4;
+}
+
+/* 「登録しました」などのメッセージ */
+.message {
+    margin: 0 0 20px;
+    padding: 10px 20px;
+    border-radius: 20px;
+    background: #d3f0ec;
+    font-weight: 500;
+}
+
+/* ===== 横に並べる(スマホでは縦に並ぶ) ===== */
+.columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 28px;
+}
+
+.columns > * {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+/* ===== 料理の一覧 ===== */
+.recipe-list {
+    margin: 0;
+    padding: 4px 20px;
+    border-radius: 20px;
+    background: #ffffff;
+    list-style: none;
+}
+
+.recipe-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 8px 0;
+    border-bottom: 1px solid #d8eeeb;
+}
+
+.recipe-list li:last-child {
+    border-bottom: none;
+}
+
+/* 料理名を広げて、残りを右に寄せる */
+.recipe-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.star {
+    width: 24px;
+    color: #9a6700;
+    font-size: 20px;
+    text-align: center;
+}
+
+.note {
+    color: #4f666c;
+    font-size: 14px;
+}
+
+/* ===== カテゴリの色(数字はカテゴリのID) ===== */
+.category {
+    padding: 2px 14px;
+    border-radius: 14px;
+    background: #e2defa;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.category-1 { background: #ffdcd8; } /* 主菜 */
+.category-2 { background: #d5f2c9; } /* 副菜 */
+.category-3 { background: #cdeafb; } /* 汁物 */
+.category-4 { background: #fff0b3; } /* 主食 */
+.category-5 { background: #f9d9ee; } /* お菓子・デザート */
+
+/* ===== 表(材料) ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 8px 4px;
+    border-bottom: 1px solid #d8eeeb;
+    text-align: left;
+}
+
+.card-yellow td {
+    border-bottom-color: #eedf9c;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* 2列目から右は、右に寄せる */
+th:not(:first-child),
+td:not(:first-child) {
+    text-align: right;
+}
