@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 共通の部品1:文字の設定やCSSの読み込み。titleに画面の名前が入る -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Kitchen Note'">Kitchen Note</title>
+    <!-- 丸い文字のフォント -->
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<!-- 共通の部品2:ロゴとメニュー -->
+<header class="site-header" th:fragment="header">
+    <div class="header-inner">
+        <a class="logo" th:href="@{/recipes}">
+            <!-- レモンのマーク -->
+            <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
+                <circle cx="17" cy="17" r="16" fill="#ffd84d"/>
+                <circle cx="17" cy="17" r="13" fill="#fffbe6"/>
+                <g fill="#ffe27a">
+                    <path d="M17 15 L12.5 6.5 A11.5 11.5 0 0 1 21.5 6.5 Z"/>
+                    <path d="M17 19 L12.5 27.5 A11.5 11.5 0 0 0 21.5 27.5 Z"/>
+                    <path d="M19 17 L27.5 12.5 A11.5 11.5 0 0 1 27.5 21.5 Z"/>
+                    <path d="M15 17 L6.5 12.5 A11.5 11.5 0 0 0 6.5 21.5 Z"/>
+                </g>
+            </svg>
+            <span>Kitchen Note</span>
+        </a>
+        <nav>
+            <a th:href="@{/recipes}">レシピ一覧</a>
+            <a th:href="@{/menu}">今日の献立</a>
+            <a class="button button-yellow" th:href="@{/recipes/new}">レシピを登録</a>
+        </nav>
+    </div>
+    <div class="gingham"></div>
+</header>
+</body>
+</html>

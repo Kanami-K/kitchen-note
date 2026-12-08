@@ -1,32 +1,29 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>レシピ一覧 | Kitchen Note</title>
-</head>
+<!-- th:replace:fragments.htmlの部品に置きかえる -->
+<head th:replace="~{fragments :: head('レシピ一覧')}"></head>
 <body>
-<h1>レシピ一覧</h1>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>レシピ一覧</h1>
 
-<!-- メッセージがあるときだけ表示する -->
-<p th:if="${message}" th:text="${message}">メッセージ</p>
+    <!-- メッセージがあるときだけ表示する -->
+    <p class="message" th:if="${message}" th:text="${message}">メッセージ</p>
 
-<p><a th:href="@{/recipes/new}">レシピを登録</a></p>
-<p><a th:href="@{/menu}">今日の献立</a></p>
+    <p th:if="${recipes.isEmpty()}">該当するレシピがありません</p>
 
-<!-- recipesが空のときだけ表示する -->
-<p th:if="${recipes.isEmpty()}">該当するレシピがありません</p>
-
-<!-- recipesが空でないときだけ表示する -->
-<ul th:unless="${recipes.isEmpty()}">
-    <!-- レシピの数だけ<li>をくり返す -->
-    <li th:each="recipe : ${recipes}">
-        <!-- お気に入りのときだけ★を表示する -->
-        <span th:if="${recipe.favorite}">★</span>
-        <!-- 料理名を押すと、そのレシピのIDの詳細画面に移動する -->
-        <a th:href="@{/recipes/{id}(id=${recipe.id})}" th:text="${recipe.name}">料理名</a>
-        (<span th:text="${recipe.category.name}">カテゴリ</span>)
-    </li>
-</ul>
+    <ul class="recipe-list" th:unless="${recipes.isEmpty()}">
+        <!-- レシピの数だけ<li>をくり返す -->
+        <li th:each="recipe : ${recipes}">
+            <!-- お気に入りなら★、そうでなければ空にする -->
+            <span class="star" th:text="${recipe.favorite} ? '★' : ''">★</span>
+            <a class="recipe-name" th:href="@{/recipes/{id}(id=${recipe.id})}"
+               th:text="${recipe.name}">料理名</a>
+            <!-- カテゴリのIDによって、色が変わる -->
+            <span th:class="|category category-${recipe.category.id}|"
+                  th:text="${recipe.category.name}">カテゴリ</span>
+        </li>
+    </ul>
+</main>
 </body>
 </html>
