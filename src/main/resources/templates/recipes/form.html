@@ -57,6 +57,33 @@
                   th:aria-label="|作り方${stat.count}|" rows="2" cols="50" maxlength="2000"></textarea>
         <span th:errors="*{steps[__${stat.index}__].description}" style="color: #b3354a">エラー</span>
     </div>
+
+    <h2>どこで見つけたレシピ?(任意)</h2>
+    <p>
+        <label for="sourceUrl">参考URL</label><br>
+        <input type="text" th:field="*{sourceUrl}" size="50" maxlength="2048" placeholder="https://"><br>
+        <span th:errors="*{sourceUrl}" style="color: #b3354a">エラー</span>
+    </p>
+    <p>
+        <label for="sourceName">出典(サイト名・本のタイトル)</label><br>
+        <input type="text" th:field="*{sourceName}" size="50" maxlength="255"><br>
+        <span th:errors="*{sourceName}" style="color: #b3354a">エラー</span>
+    </p>
+    <p>
+        <label for="bookPage">ページ番号</label><br>
+        <input type="number" th:field="*{bookPage}" min="1"><br>
+        <span th:errors="*{bookPage}" style="color: #b3354a">エラー</span>
+    </p>
+
+    <h2>メモ(任意)</h2>
+    <p>
+        <textarea th:field="*{memo}" aria-label="メモ" rows="4" cols="50"
+                  maxlength="5000" placeholder="アレンジや感想など"></textarea><br>
+        <span th:errors="*{memo}" style="color: #b3354a">エラー</span>
+    </p>
+    <p>
+        <label><input type="checkbox" th:field="*{favorite}"> お気に入りに登録する</label>
+    </p>
     <button type="submit">保存</button>
     <a th:href="@{/recipes}">キャンセル</a>
 </form>

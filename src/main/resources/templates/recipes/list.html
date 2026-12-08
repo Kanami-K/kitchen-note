@@ -25,6 +25,8 @@
         <span th:text="${recipe.name}">料理名</span>
         (<span th:text="${recipe.category.name}">カテゴリ</span>)
         <!-- 確認用。詳細画面ができたら消す -->
+        <!-- お気に入りのときだけ★を表示する -->
+        <span th:if="${recipe.favorite}">★</span>
         <span th:text="|材料${recipe.ingredients.size()}件、作り方${recipe.steps.size()}件|">件数</span>
     </li>
 </ul>

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
@@ -35,6 +36,26 @@ public class RecipeForm {
     @Valid
     private List<StepForm> steps = new ArrayList<>();
 
+
+    // @Pattern:決まった形でなければエラーにする
+    @Size(max = 2048, message = "参考URLは2048文字以内で入力してください")
+    @Pattern(regexp = "https?://\\S+", message = "http:// または https:// で始まるURLを入力してください")
+    private String sourceUrl;
+
+    // 出典(サイト名や本のタイトル)
+    @Size(max = 255, message = "出典は255文字以内で入力してください")
+    private String sourceName;
+
+    // 料理本のページ番号
+    @Min(value = 1, message = "1以上の数を入力してください")
+    private Integer bookPage;
+
+    @Size(max = 5000, message = "メモは5000文字以内で入力してください")
+    private String memo;
+
+    // お気に入り(true:登録する、false:登録しない)
+    private boolean favorite;
+
     // RecipeFormが作られたとき、空の行を用意する
     public RecipeForm() {
         // 材料は15行
@@ -60,6 +81,21 @@ public class RecipeForm {
     public void setIngredients(List<IngredientForm> ingredients) { this.ingredients = ingredients; }
     public List<StepForm> getSteps() { return steps; }
     public void setSteps(List<StepForm> steps) { this.steps = steps; }
+    public String getSourceUrl() { return sourceUrl; }
+    public void setSourceUrl(String sourceUrl) { this.sourceUrl = blankToNull(sourceUrl); }
+    public String getSourceName() { return sourceName; }
+    public void setSourceName(String sourceName) { this.sourceName = blankToNull(sourceName); }
+    public Integer getBookPage() { return bookPage; }
+    public void setBookPage(Integer bookPage) { this.bookPage = bookPage; }
+    public String getMemo() { return memo; }
+    public void setMemo(String memo) { this.memo = blankToNull(memo); }
+    public boolean isFavorite() { return favorite; }
+    public void setFavorite(boolean favorite) { this.favorite = favorite; }
+
+    // 空の入力は「なし(null)」にする。入力があれば前後のスペースを取りのぞく
+    private String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.strip();
+    }
 
 
     // @AssertTrue:結果がtrue(はい)でなければエラーにする

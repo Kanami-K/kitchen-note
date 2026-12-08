@@ -50,6 +50,11 @@ public class RecipeService {
         recipe.setName(form.getName());
         recipe.setCategory(category);
         recipe.setServings(form.getServings());
+        recipe.setSourceUrl(form.getSourceUrl());
+        recipe.setSourceName(form.getSourceName());
+        recipe.setBookPage(form.getBookPage());
+        recipe.setMemo(form.getMemo());
+        recipe.setFavorite(form.isFavorite());
 
         // 材料を上から1行ずつ見ていく
         int displayOrder = 1;
