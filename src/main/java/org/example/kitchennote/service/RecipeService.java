@@ -10,6 +10,8 @@ import org.example.kitchennote.form.StepForm;
 import org.example.kitchennote.repository.CategoryRepository;
 import org.example.kitchennote.repository.RecipeRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,13 @@ public class RecipeService {
         return recipeRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 
+    // IDを使って、レシピを1件だけ取り出す
+    public Recipe findById(Long id) {
+        // 見つからなければ「404(ない)」のエラーにする
+        return recipeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     // カテゴリを全件、ID順に取り出す(登録画面の選択肢に使う)
     public List<Category> findAllCategories() {
         return categoryRepository.findAll(Sort.by("id"));
@@ -40,7 +49,7 @@ public class RecipeService {
     // 入力内容をレシピとして保存する
     // @Transactional:途中で失敗したら、保存を全部なかったことにする
     @Transactional
-    public void create(RecipeForm form) {
+    public long create(RecipeForm form) {
         // 選ばれたIDのカテゴリをDBから探す。なければエラーにする
         Category category = categoryRepository.findById(form.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("カテゴリが見つかりません"));
@@ -87,5 +96,8 @@ public class RecipeService {
 
         // DBに保存する。材料と作り方も一緒に保存される
         recipeRepository.save(recipe);
+
+        // 保存したレシピのIDを返す(登録後に詳細画面へ移動するため)
+        return recipe.getId();
     }
 }

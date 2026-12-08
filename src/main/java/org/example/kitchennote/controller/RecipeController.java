@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -37,6 +38,14 @@ public class RecipeController {
         return "recipes/form";
     }
 
+    // 詳細画面を表示する。{id}には、レシピの番号が入る
+    @GetMapping("/recipes/{id}")
+    public String detail(@PathVariable("id") Long id, Model model) {
+        // @PathVariable:URLの中の番号を受け取る
+        model.addAttribute("recipe", recipeService.findById(id));
+        return "recipes/detail";
+    }
+
     // 登録画面で「保存」が押されたら動く
     // @Valid:RecipeFormに書いたルールでチェックする
     // BindingResult:チェックの結果が入る。必ずRecipeFormのすぐ後ろに書く
@@ -52,10 +61,10 @@ public class RecipeController {
             return "recipes/form";
         }
 
-        recipeService.create(recipeForm);
+        Long id = recipeService.create(recipeForm);
         // 移動先の画面で、1回だけ表示するメッセージ
         redirectAttributes.addFlashAttribute("message", "レシピを登録しました");
-        // 保存が終わったら、一覧画面に移動する
-        return "redirect:/recipes";
+        // 保存が終わったら、登録したレシピの詳細画面に移動する
+        return "redirect:/recipes/" + id;
     }
 }
