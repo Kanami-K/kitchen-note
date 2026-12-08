@@ -100,4 +100,12 @@ public class RecipeService {
         // 保存したレシピのIDを返す(登録後に詳細画面へ移動するため)
         return recipe.getId();
     }
+
+
+    // レシピを削除する。材料と作り方も一緒に消える
+    @Transactional
+    public void delete(Long id) {
+        Recipe recipe = findById(id);
+        recipeRepository.delete(recipe);
+    }
 }

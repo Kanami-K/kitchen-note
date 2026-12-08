@@ -67,4 +67,20 @@ public class RecipeController {
         // 保存が終わったら、登録したレシピの詳細画面に移動する
         return "redirect:/recipes/" + id;
     }
+
+
+    // 削除の確認画面を表示する(まだ消さない)
+    @GetMapping("/recipes/{id}/delete")
+    public String confirmDelete(@PathVariable("id") Long id, Model model) {
+        model.addAttribute("recipe", recipeService.findById(id));
+        return "recipes/delete";
+    }
+
+    // 確認画面で「削除する」が押されたら、本当に消す
+    @PostMapping("/recipes/{id}/delete")
+    public String delete(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        recipeService.delete(id);
+        redirectAttributes.addFlashAttribute("message", "レシピを削除しました");
+        return "redirect:/recipes";
+    }
 }
