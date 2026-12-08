@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>レシピ一覧 | Kitchen Note</title>
+</head>
+<body>
+<h1>レシピ一覧</h1>
+
+<!-- recipesが空のときだけ表示する -->
+<p th:if="${recipes.isEmpty()}">該当するレシピがありません</p>
+
+<!-- recipesが空でないときだけ表示する -->
+<ul th:unless="${recipes.isEmpty()}">
+    <!-- レシピの数だけ<li>をくり返す -->
+    <li th:each="recipe : ${recipes}">
+        <!-- th:textは、タグの中の文字をデータに置きかえる -->
+        <span th:text="${recipe.name}">料理名</span>
+        (<span th:text="${recipe.category.name}">カテゴリ</span>)
+    </li>
+</ul>
+</body>
+</html>
