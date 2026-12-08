@@ -20,6 +20,11 @@ public class Recipe {
     @JoinColumn(name = "category_id")
     private Category category;
 
+
+    // お手本のレシピが何人分か
+    @Column(nullable = false)
+    private int servings;
+
     @Column(name = "source_url", length = 2048)
     private String sourceUrl;
 
@@ -75,6 +80,8 @@ public class Recipe {
     public void setName(String name) { this.name = name; }
     public Category getCategory() { return category; }
     public void setCategory(Category category) { this.category = category; }
+    public int getServings() { return servings; }
+    public void setServings(int servings) { this.servings = servings; }
     public String getSourceUrl() { return sourceUrl; }
     public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
     public String getSourceName() { return sourceName; }

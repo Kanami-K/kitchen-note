@@ -1,9 +1,13 @@
 package org.example.kitchennote.controller;
 
+import org.example.kitchennote.form.RecipeForm;
 import org.example.kitchennote.service.RecipeService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 // @Controller:「これは受付のクラスです」とSpringに知らせる目印
 @Controller
@@ -11,17 +15,34 @@ public class RecipeController {
 
     private final RecipeService recipeService;
 
-    // RecipeServiceのときと同じDI。Springが部品を渡してくれる
     public RecipeController(RecipeService recipeService) {
         this.recipeService = recipeService;
     }
 
-    // ブラウザで /recipes が開かれたら、このメソッドが動く
+    // 一覧画面を表示する
     @GetMapping("/recipes")
     public String list(Model model) {
-        // Modelは、HTMLにデータを渡すための箱。「recipes」という名前で入れる
         model.addAttribute("recipes", recipeService.findAll());
-        // templates/recipes/list.html を表示する(.htmlは書かない)
         return "recipes/list";
+    }
+
+    // 登録画面を表示する
+    @GetMapping("/recipes/new")
+    public String newForm(Model model) {
+        // 空の入れ物と、カテゴリの選択肢をHTMLに渡す
+        model.addAttribute("recipeForm", new RecipeForm());
+        model.addAttribute("categories", recipeService.findAllCategories());
+        return "recipes/form";
+    }
+
+    // 登録画面で「保存」が押されたら動く
+    // @ModelAttribute:入力内容をRecipeFormに入れて受け取る
+    @PostMapping("/recipes")
+    public String create(@ModelAttribute RecipeForm recipeForm, RedirectAttributes redirectAttributes) {
+        recipeService.create(recipeForm);
+        // 移動先の画面で、1回だけ表示するメッセージ
+        redirectAttributes.addFlashAttribute("message", "レシピを登録しました");
+        // 保存が終わったら、一覧画面に移動する
+        return "redirect:/recipes";
     }
 }
