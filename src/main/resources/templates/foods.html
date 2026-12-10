@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('食材リスト')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <h1>食材リスト</h1>
+  <p class="note">ここにある名前と別名は、今日の献立の「必要な材料」で1つにまとめられます。</p>
+
+  <p class="message" th:if="${message}" th:text="${message}">メッセージ</p>
+
+  <!-- 食材を追加する -->
+  <section class="card food-add">
+    <h2>食材を追加</h2>
+    <!-- 追加できなかったときは、理由を赤字で出す -->
+    <p class="error" th:if="${problem}" th:text="${problem}">理由</p>
+    <form th:action="@{/foods}" method="post" class="food-add-form">
+      <div class="field">
+        <label for="name">名前</label>
+        <input type="text" id="name" name="name" th:value="${name}" maxlength="50" required>
+      </div>
+      <div class="field">
+        <label for="kind">種類</label>
+        <select id="kind" name="kind">
+          <option th:each="k : ${kinds}" th:value="${k}" th:text="${k}"
+                  th:selected="${k == kind}">野菜</option>
+        </select>
+      </div>
+      <div class="field food-aliases">
+        <label for="aliases">別名(「、」で区切る)</label>
+        <input type="text" id="aliases" name="aliases" th:value="${aliases}"
+               placeholder="例:にんにくのみじん切り、おろしにんにく">
+      </div>
+      <button type="submit" class="button-yellow">追加する</button>
+    </form>
+  </section>
+
+  <!-- 種類ごとに並べる(野菜、肉・魚・卵、調味料、その他) -->
+  <section th:each="entry : ${foodsByKind}" th:unless="${entry.value.isEmpty()}">
+    <h2 th:text="|${entry.key}(${entry.value.size()})|">野菜</h2>
+    <ul class="food-list">
+      <!-- th:id:保存したあと、この食材のところに戻ってくるための目印 -->
+      <li th:each="food : ${entry.value}" th:id="|food-${food.id}|">
+        <span class="food-name" th:text="${food.name}">じゃがいも</span>
+        <!-- 別名を書きかえて保存する -->
+        <form th:action="@{/foods/{id}(id=${food.id})}" method="post" class="food-alias-form">
+          <input type="text" name="aliases" th:value="${food.aliases}"
+                 placeholder="別名なし" th:attr="aria-label=|${food.name}の別名|">
+          <button type="submit" class="button-white">保存</button>
+        </form>
+        <form th:action="@{/foods/{id}/delete(id=${food.id})}" method="post">
+          <button type="submit" class="button-white food-delete">削除</button>
+        </form>
+      </li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
