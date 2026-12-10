@@ -3,6 +3,7 @@ package org.example.kitchennote.controller;
 import jakarta.validation.Valid;
 import org.example.kitchennote.entity.Recipe;
 import org.example.kitchennote.form.RecipeForm;
+import org.example.kitchennote.form.SearchForm;
 import org.example.kitchennote.service.RecipeService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
 
 // @Controller:「これは受付のクラスです」とSpringに知らせる目印
 @Controller
@@ -24,12 +26,11 @@ public class RecipeController {
         this.recipeService = recipeService;
     }
 
-    // 一覧画面を表示する。URLに ?favorite=true がつくと、お気に入りだけ
+    // 一覧画面を表示する。URLの ?keyword=鶏 などが、SearchFormに入る
     @GetMapping("/recipes")
-    public String list(@RequestParam(name = "favorite", defaultValue = "false") boolean favoriteOnly,
-                       Model model) {
-        model.addAttribute("recipes", recipeService.findAll(favoriteOnly));
-        model.addAttribute("favoriteOnly", favoriteOnly);
+    public String list(@ModelAttribute SearchForm searchForm, Model model) {
+        model.addAttribute("recipes", recipeService.search(searchForm));
+        model.addAttribute("categories", recipeService.findAllCategories());
         return "recipes/list";
     }
 
@@ -99,17 +100,16 @@ public class RecipeController {
     }
 
     // ☆/★が押されたら、お気に入りを切り替える
-    // back:押した画面(list か detail)、favoriteOnly:一覧で「お気に入りだけ」を見ていたか
+    // back:押した画面(list か detail)。一覧のときは、検索条件をつけたまま戻る
     @PostMapping("/recipes/{id}/favorite")
     public String toggleFavorite(@PathVariable("id") Long id,
                                  @RequestParam(name = "back", defaultValue = "list") String back,
-                                 @RequestParam(name = "favoriteOnly", defaultValue = "false") boolean favoriteOnly) {
+                                 @ModelAttribute SearchForm searchForm) {
         recipeService.toggleFavorite(id);
-        // 押した画面に戻る。戻り先は、決まった2つの中からだけ選ぶ
         if (back.equals("detail")) {
             return "redirect:/recipes/" + id;
         }
-        return favoriteOnly ? "redirect:/recipes?favorite=true" : "redirect:/recipes";
+        return "redirect:" + listUrl(searchForm);
     }
 
     // 削除の確認画面を表示する(まだ消さない)
@@ -134,5 +134,27 @@ public class RecipeController {
         model.addAttribute("pageTitle", pageTitle);
         model.addAttribute("formAction", formAction);
         model.addAttribute("cancelUrl", cancelUrl);
+    }
+
+    // 検索条件をつけた一覧のURLを作る(例:/recipes?ingredient=鶏&favorite=true)
+    private String listUrl(SearchForm form) {
+        UriComponentsBuilder url = UriComponentsBuilder.fromPath("/recipes");
+        if (form.getKeyword() != null) {
+            url.queryParam("keyword", form.getKeyword());
+        }
+        if (form.getIngredient() != null) {
+            url.queryParam("ingredient", form.getIngredient());
+        }
+        if (form.getCategoryId() != null) {
+            url.queryParam("categoryId", form.getCategoryId());
+        }
+        if (form.isFavorite()) {
+            url.queryParam("favorite", true);
+        }
+        if (form.getSort().equals("name")) {
+            url.queryParam("sort", "name");
+        }
+        // encode():日本語などを、URLで使える形にする
+        return url.encode().build().toUriString();
     }
 }

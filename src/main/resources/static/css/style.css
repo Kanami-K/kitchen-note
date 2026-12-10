@@ -446,3 +446,34 @@ td:not(:first-child) {
     background: #0b6b66;
     color: #ffffff;
 }
+
+
+/* ===== 一覧の検索 ===== */
+.search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 20px;
+    background: #d3f0ec;
+}
+
+/* 入力欄は、横幅が足りなければ下の段に回る */
+.search .field {
+    flex: 1 1 180px;
+    margin-bottom: 0;
+}
+
+.search select {
+    width: 100%;
+}
+
+/* お気に入りだけ・検索・クリアを横に並べる */
+.search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+}

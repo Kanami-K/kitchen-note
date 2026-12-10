@@ -6,6 +6,7 @@ import org.example.kitchennote.entity.Recipe;
 import org.example.kitchennote.entity.RecipeStep;
 import org.example.kitchennote.form.IngredientForm;
 import org.example.kitchennote.form.RecipeForm;
+import org.example.kitchennote.form.SearchForm;
 import org.example.kitchennote.form.StepForm;
 import org.example.kitchennote.repository.CategoryRepository;
 import org.example.kitchennote.repository.RecipeRepository;
@@ -34,13 +35,14 @@ public class RecipeService {
         this.quantityCalculator = quantityCalculator;
     }
 
-    // レシピを新しく登録した順に取り出す。favoriteOnlyがtrueなら、お気に入りだけ
-    public List<Recipe> findAll(boolean favoriteOnly) {
-        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        if (favoriteOnly) {
-            return recipeRepository.findByFavoriteTrue(sort);
-        }
-        return recipeRepository.findAll(sort);
+    // 検索条件に合うレシピを取り出す
+    public List<Recipe> search(SearchForm form) {
+        // 料理名順か、新しい順か
+        Sort sort = "name".equals(form.getSort())
+                ? Sort.by("name")
+                : Sort.by(Sort.Direction.DESC, "createdAt");
+        return recipeRepository.search(form.getKeyword(), form.getIngredient(),
+                form.getCategoryId(), form.isFavorite(), sort);
     }
 
     // IDを使って、レシピを1件だけ取り出す
