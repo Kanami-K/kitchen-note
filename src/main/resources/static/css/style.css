@@ -340,3 +340,45 @@ td:not(:first-child) {
     gap: 12px 24px;
     margin-top: 28px;
 }
+
+
+/* ===== 詳細画面 ===== */
+/* 料理名とお気に入りを横に並べる */
+.detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 20px;
+}
+
+.detail-head h1 {
+    margin: 4px 0 0;
+}
+
+/* 人数の入力とボタンを横に並べる */
+.servings-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* 作り方の番号つきリスト */
+.steps {
+    margin: 0;
+    padding-left: 26px;
+    font-size: 17px;
+}
+
+.steps li {
+    margin-bottom: 12px;
+    white-space: pre-line;
+}
+
+/* URLが長くても、はみ出さずに折り返す */
+.break {
+    overflow-wrap: anywhere;
+}

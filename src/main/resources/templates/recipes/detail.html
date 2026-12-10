@@ -1,72 +1,85 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="|${recipe.name} - Kitchen Note|">レシピ詳細</title>
-</head>
+<!-- 画面の名前に、料理名を入れる -->
+<head th:replace="~{fragments :: head(${recipe.name})}"></head>
 <body>
-<!-- 登録した直後だけ、メッセージを表示する -->
-<p th:if="${message}" th:text="${message}">メッセージ</p>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <!-- 登録した直後だけ、メッセージを表示する -->
+    <p class="message" th:if="${message}" th:text="${message}">メッセージ</p>
 
-<p th:text="${recipe.category.name}">カテゴリ</p>
-<h1 th:text="${recipe.name}">料理名</h1>
-<p th:if="${recipe.favorite}">★ お気に入り</p>
+    <div class="detail-head">
+        <div>
+            <span th:class="|category category-${recipe.category.id}|"
+                  th:text="${recipe.category.name}">カテゴリ</span>
+            <h1 th:text="${recipe.name}">料理名</h1>
+        </div>
+        <span th:if="${recipe.favorite}"><span class="star">★</span> お気に入り</span>
+    </div>
 
-<h2>材料</h2>
-<!-- 「計算する」を押すと、URLに ?servings=3 のような人数がつく -->
-<form th:action="@{/recipes/{id}(id=${recipe.id})}" method="get">
-    <label for="servings">作る量</label>
-    <input type="number" id="servings" name="servings" th:value="${servings}" min="1" required> 人分
-    <button type="submit">計算する</button>
-    <!-- 上の「作る量」の人数で、献立に追加する -->
-    <button type="submit" th:formaction="@{/menu}" formmethod="post"
-            name="recipeId" th:value="${recipe.id}">今日の献立に追加</button>
-</form>
+    <!-- 材料と作り方を左右に並べる(スマホでは縦に並ぶ) -->
+    <div class="columns">
+        <section class="card">
+            <h2>材料</h2>
+            <!-- 「計算する」はGET、「今日の献立に追加」はPOSTで送る -->
+            <form class="servings-form" th:action="@{/recipes/{id}(id=${recipe.id})}" method="get">
+                <label for="servings">作る量</label>
+                <span><input type="number" id="servings" name="servings"
+                             th:value="${servings}" min="1" required> 人分</span>
+                <button type="submit">計算する</button>
+                <button type="submit" class="button-yellow" th:formaction="@{/menu}" formmethod="post"
+                        name="recipeId" th:value="${recipe.id}">今日の献立に追加</button>
+            </form>
 
-<table>
-    <tr>
-        <th>材料名</th>
-        <th th:text="|お手本(${recipe.servings}人分)|">お手本</th>
-        <th th:text="|作る量(${servings}人分)|">作る量</th>
-    </tr>
-    <!-- 材料の数だけ行をくり返す -->
-    <tr th:each="row : ${ingredients}">
-        <td th:text="${row.name()}">材料名</td>
-        <td th:text="${row.baseQuantity()}">お手本の分量</td>
-        <td><strong th:text="${row.quantity()}">作る分量</strong></td>
-    </tr>
-</table>
+            <table>
+                <tr>
+                    <th>材料名</th>
+                    <th th:text="|お手本(${recipe.servings}人分)|">お手本</th>
+                    <th th:text="|作る量(${servings}人分)|">作る量</th>
+                </tr>
+                <!-- 材料の数だけ行をくり返す -->
+                <tr th:each="row : ${ingredients}">
+                    <td th:text="${row.name()}">材料名</td>
+                    <td th:text="${row.baseQuantity()}">お手本の分量</td>
+                    <td><strong th:text="${row.quantity()}">作る分量</strong></td>
+                </tr>
+            </table>
+        </section>
 
-<h2>作り方</h2>
-<!-- olは、1、2、3と番号がつくリスト -->
-<ol>
-    <li th:each="step : ${recipe.steps}" th:text="${step.description}"
-        style="white-space: pre-line">作り方</li>
-</ol>
+        <section>
+            <h2>作り方</h2>
+            <!-- olは、1、2、3と番号がつくリスト -->
+            <ol class="steps">
+                <li th:each="step : ${recipe.steps}" th:text="${step.description}">作り方</li>
+            </ol>
+        </section>
+    </div>
 
-<!-- メモがあるときだけ表示する -->
-<div th:if="${recipe.memo}">
-    <h2>メモ</h2>
-    <!-- pre-line:入力した改行をそのまま表示する -->
-    <p th:text="${recipe.memo}" style="white-space: pre-line">メモ</p>
-</div>
+    <!-- メモがあるときだけ、黄色い箱で表示する -->
+    <div th:if="${recipe.memo}">
+        <h2>メモ</h2>
+        <div class="card card-yellow">
+            <p th:text="${recipe.memo}" style="margin: 0; white-space: pre-line">メモ</p>
+        </div>
+    </div>
 
-<!-- 出典、ページ番号、URLのどれかがあるときだけ表示する -->
-<div th:if="${recipe.sourceName != null or recipe.bookPage != null or recipe.sourceUrl != null}">
-    <h2>出典</h2>
-    <p>
-        <span th:text="${recipe.sourceName}">出典</span>
-        <span th:if="${recipe.bookPage}" th:text="|${recipe.bookPage}ページ|">ページ</span>
-    </p>
-    <p th:if="${recipe.sourceUrl}">
-        <a th:href="${recipe.sourceUrl}" th:text="${recipe.sourceUrl}"
-           target="_blank" rel="noopener noreferrer">参考URL</a>
-    </p>
-</div>
+    <!-- 出典、ページ番号、URLのどれかがあるときだけ表示する -->
+    <div th:if="${recipe.sourceName != null or recipe.bookPage != null or recipe.sourceUrl != null}">
+        <h2>出典</h2>
+        <p style="margin: 0">
+            <span th:text="${recipe.sourceName}">出典</span>
+            <span th:if="${recipe.bookPage}" th:text="|${recipe.bookPage}ページ|">ページ</span>
+        </p>
+        <p class="break" th:if="${recipe.sourceUrl}" style="margin: 0">
+            <a th:href="${recipe.sourceUrl}" th:text="${recipe.sourceUrl}"
+               target="_blank" rel="noopener noreferrer">参考URL</a>
+        </p>
+    </div>
 
-
-<p><a th:href="@{/recipes/{id}/delete(id=${recipe.id})}">削除</a></p>
-<p><a th:href="@{/recipes}">一覧へ戻る</a></p>
+    <div class="actions">
+        <a class="button button-white" th:href="@{/recipes}">一覧へ戻る</a>
+        <a class="button button-red" th:href="@{/recipes/{id}/delete(id=${recipe.id})}">削除</a>
+    </div>
+</main>
 </body>
 </html>

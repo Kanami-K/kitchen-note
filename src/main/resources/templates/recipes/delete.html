@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>削除の確認 | Kitchen Note</title>
-</head>
+<head th:replace="~{fragments :: head('削除の確認')}"></head>
 <body>
-<h1>このレシピを削除しますか?</h1>
-<p><strong th:text="${recipe.name}">料理名</strong></p>
-<p>材料・調理工程も削除されます。</p>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>このレシピを削除しますか?</h1>
+    <div class="card">
+        <p style="margin: 0; font-size: 20px; font-weight: 700" th:text="${recipe.name}">料理名</p>
+        <p style="margin: 0">材料・調理工程も削除されます。</p>
+    </div>
 
-<!-- 「削除する」を押すと、POSTで送られて本当に消える -->
-<form th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post">
-    <button type="submit">削除する</button>
-    <a th:href="@{/recipes/{id}(id=${recipe.id})}">キャンセル</a>
-</form>
+    <!-- 「削除する」を押すと、POSTで送られて本当に消える -->
+    <form class="actions" th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post">
+        <button type="submit" class="button-red">削除する</button>
+        <a th:href="@{/recipes/{id}(id=${recipe.id})}">キャンセル</a>
+    </form>
+</main>
 </body>
 </html>
