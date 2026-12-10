@@ -20,7 +20,8 @@
                        th:text="${item.recipe.name}">料理名</a>
                     <span th:class="|category category-${item.recipe.category.id}|"
                           th:text="${item.recipe.category.name}">カテゴリ</span>
-                    <span class="note" th:text="|${item.servings}人分|">人数</span>
+                    <!-- 人数は、丸い枠で見やすくする -->
+                    <span class="servings-badge" th:text="|${item.servings}人分|">人数</span>
                     <form th:action="@{/menu/{id}/delete(id=${item.id})}" method="post">
                         <button type="submit" class="button-white">外す</button>
                     </form>
