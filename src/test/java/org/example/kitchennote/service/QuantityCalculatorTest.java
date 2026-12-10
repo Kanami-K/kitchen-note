@@ -2,8 +2,9 @@ package org.example.kitchennote.service;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class QuantityCalculatorTest {
 
@@ -22,6 +23,8 @@ class QuantityCalculatorTest {
         assertEquals("大さじ1と1/2", calculator.calculate("大さじ1", 2, 3));
         assertEquals("1個", calculator.calculate("1/2個", 2, 4));
         assertEquals("37.5g", calculator.calculate("25g", 2, 3));
+        // 「4・1/2」は「4と1/2」として計算する
+        assertEquals("9カップ", calculator.calculate("4・1/2カップ", 2, 4));
     }
 
     @Test
@@ -42,8 +45,15 @@ class QuantityCalculatorTest {
     }
 
     @Test
-    void 違う単位は合計せずに並べる() {
-        assertEquals("大さじ4 + 小さじ4", calculator.total(List.of("大さじ4", "小さじ4")));
+    void 単位がちがう量や重さはそろえて合計する() {
+        assertEquals("1700ml", calculator.total(List.of("4と1/2カップ", "800ml")));
+        assertEquals("大さじ5 + 小さじ1", calculator.total(List.of("大さじ4", "小さじ4")));
+        assertEquals("700g", calculator.total(List.of("200g", "0.5kg")));
+    }
+
+    @Test
+    void 数えるものの単位がちがうときは並べる() {
+        assertEquals("2枚 + 1/4個", calculator.total(List.of("2枚", "1/4個")));
     }
 
     @Test

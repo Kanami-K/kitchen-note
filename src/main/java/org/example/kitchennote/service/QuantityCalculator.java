@@ -6,9 +6,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -87,15 +89,106 @@ public class QuantityCalculator {
     // 数字があった場所につける目印(画面からは入力できない文字)
     private static final String MARK = "\u0000";
 
+    // 量(かさ)と重さを、まとめて出す場所の目印
+    private static final String VOLUME = "\u0001かさ";
+    private static final String WEIGHT = "\u0001重さ";
+
+    // 「大さじ2」のように、単位が前にある形
+    private static final Pattern UNIT_FIRST = Pattern.compile("(大さじ|小さじ)\\s*(.+)");
+    // 「200ml」「1カップ」のように、単位が後ろにある形
+    private static final Pattern UNIT_LAST =
+            Pattern.compile("(.+?)\\s*(カップ|ml|mL|cc|l|L|リットル|g|kg|グラム)");
+
+    // 単位を、mlまたはgにしたときの数(1カップ=200ml、大さじ1=15ml、小さじ1=5ml)
+    private static final Map<String, Double> TO_BASE = Map.ofEntries(
+            Map.entry("大さじ", 15.0), Map.entry("小さじ", 5.0), Map.entry("カップ", 200.0),
+            Map.entry("ml", 1.0), Map.entry("mL", 1.0), Map.entry("cc", 1.0),
+            Map.entry("l", 1000.0), Map.entry("L", 1000.0), Map.entry("リットル", 1000.0),
+            Map.entry("g", 1.0), Map.entry("グラム", 1.0), Map.entry("kg", 1000.0));
+
+    // 単位をそろえて足せる分量なら、[単位, mlまたはgの数] を返す。足せないなら null
+    private Object[] toBase(String quantity) {
+        String text = toHalfWidth(quantity).strip();
+        String unit;
+        String number;
+        Matcher first = UNIT_FIRST.matcher(text);
+        Matcher last = UNIT_LAST.matcher(text);
+        if (first.matches()) {
+            unit = first.group(1);
+            number = first.group(2);
+        } else if (last.matches()) {
+            number = last.group(1);
+            unit = last.group(2);
+        } else {
+            return null;
+        }
+        // 数の部分が、数字1つ(「2」「1と1/2」など)でなければ足さない
+        Matcher matcher = NUMBER.matcher(number.strip());
+        if (!matcher.matches()) {
+            return null;
+        }
+        return new Object[]{unit, toNumber(matcher) * TO_BASE.get(unit)};
+    }
+
+    // 単位のちがう量(かさ)の合計を、読みやすくする
+    private String formatVolume(double ml, boolean spoonOnly) {
+        if (!spoonOnly) {
+            return format(ml, true) + "ml";
+        }
+        // 大さじと小さじだけなら、大さじで表す(半分までは「大さじ1と1/2」、ほかは小さじを足す)
+        double tablespoons = ml / 15;
+        if (Math.abs(tablespoons * 2 - Math.round(tablespoons * 2)) < 0.000001) {
+            return "大さじ" + format(tablespoons, false);
+        }
+        long whole = (long) Math.floor(tablespoons + 0.000001);
+        String teaspoons = "小さじ" + format((ml - whole * 15) / 5, false);
+        return (whole > 0) ? "大さじ" + whole + " + " + teaspoons : teaspoons;
+    }
+
     // 同じ単位の分量を合計する。例:「大さじ2」と「大さじ1」→「大さじ3」
     public String total(List<String> quantities) {
         // 「大さじ」などの単位ごとに、数字の合計を入れておく
         Map<String, List<Double>> totals = new LinkedHashMap<>();
 
+        // 1. 単位のちがう量(かさ)や重さが混ざっているか調べる(例:4と1/2カップ と 800ml)
+        Set<String> volumeUnits = new HashSet<>();
+        Set<String> weightUnits = new HashSet<>();
+        for (String quantity : quantities) {
+            Object[] base = (quantity == null) ? null : toBase(quantity);
+            if (base != null) {
+                String unit = (String) base[0];
+                (isWeight(unit) ? weightUnits : volumeUnits).add(unit);
+            }
+        }
+        // 単位が2種類以上あるときだけ、mlやgにそろえて足す
+        boolean mixVolume = volumeUnits.size() >= 2;
+        boolean mixWeight = weightUnits.size() >= 2;
+        // 大さじと小さじだけのときは、mlではなく大さじで表す
+        boolean spoonOnly = volumeUnits.stream().allMatch(u -> u.equals("大さじ") || u.equals("小さじ"));
+        double volumeTotal = 0;
+        double weightTotal = 0;
+
         for (String quantity : quantities) {
             if (quantity == null || quantity.isBlank()) {
                 continue;
             }
+            // 2. そろえて足すものは、mlやgの合計に入れる
+            Object[] base = toBase(quantity);
+            if (base != null) {
+                boolean weight = isWeight((String) base[0]);
+                if (weight ? mixWeight : mixVolume) {
+                    if (weight) {
+                        weightTotal += (double) base[1];
+                        totals.putIfAbsent(WEIGHT, List.of());
+                    } else {
+                        volumeTotal += (double) base[1];
+                        totals.putIfAbsent(VOLUME, List.of());
+                    }
+                    continue;
+                }
+            }
+
+            // 3. そろえないものは、今までどおり単位ごとに足す
             // 「大さじ2」を、数字の「2」と単位の「大さじ」に分ける
             Matcher matcher = NUMBER.matcher(toHalfWidth(quantity));
             List<Double> numbers = new ArrayList<>();
@@ -120,6 +213,15 @@ public class QuantityCalculator {
         // 単位ごとに文字に戻して、「 + 」でつなぐ
         List<String> texts = new ArrayList<>();
         for (Map.Entry<String, List<Double>> entry : totals.entrySet()) {
+            // mlやgにそろえたものは、ここで文字にする
+            if (entry.getKey().equals(VOLUME)) {
+                texts.add(formatVolume(volumeTotal, spoonOnly));
+                continue;
+            }
+            if (entry.getKey().equals(WEIGHT)) {
+                texts.add(format(weightTotal, true) + "g");
+                continue;
+            }
             String text = entry.getKey();
             for (double number : entry.getValue()) {
                 int position = text.indexOf(MARK);
@@ -132,7 +234,12 @@ public class QuantityCalculator {
         return String.join(" + ", texts);
     }
 
-    // 全角の数字などを半角にそろえる(「２」→「2」、「½」→「1/2」)
+    // 重さの単位か(g、kg)
+    private boolean isWeight(String unit) {
+        return unit.equals("g") || unit.equals("kg") || unit.equals("グラム");
+    }
+
+    // 全角の数字などを半角にそろえる
     private String toHalfWidth(String quantity) {
         return Normalizer.normalize(
                 quantity.replaceAll("([½¼¾⅓⅔])", " $1"), Normalizer.Form.NFKC).replace('⁄', '/');
