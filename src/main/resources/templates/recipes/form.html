@@ -46,16 +46,26 @@
         <div class="columns">
             <section>
                 <h2>材料(1つ以上)</h2>
-                <p class="note">使わない行は空のままで大丈夫です</p>
+                <p class="note">使わない行は空のままで大丈夫です。左の「-」で、A・Bのまとまりを選べます</p>
                 <p class="error" th:errors="*{ingredientEntered}">エラー</p>
                 <!-- 材料の行を15回くり返す -->
                 <div class="ingredient-row" th:each="row, stat : *{ingredients}">
+                    <!-- まとまり(A、B…)。レシピで「A」「B」とまとめて書いてある材料に使う -->
+                    <select th:field="*{ingredients[__${stat.index}__].groupLabel}"
+                            th:aria-label="|まとまり${stat.count}|">
+                        <option value="">-</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
                     <input type="text" th:field="*{ingredients[__${stat.index}__].name}"
                            th:aria-label="|材料名${stat.count}|" placeholder="材料名" maxlength="100">
                     <input type="text" th:field="*{ingredients[__${stat.index}__].quantity}"
                            th:aria-label="|分量${stat.count}|" placeholder="分量" maxlength="50">
                     <span class="error" th:errors="*{ingredients[__${stat.index}__].name}">エラー</span>
                     <span class="error" th:errors="*{ingredients[__${stat.index}__].quantity}">エラー</span>
+                    <span class="error" th:errors="*{ingredients[__${stat.index}__].groupLabel}">エラー</span>
                 </div>
             </section>
             <section>

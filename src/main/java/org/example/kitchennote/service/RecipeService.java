@@ -16,12 +16,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 // @Service:「これは処理担当のクラスです」とSpringに知らせる目印
 @Service
 public class RecipeService {
+
+    // 材料名の最後の「 A」「 B」を見つけるための形(例:「水 A」→ 水 と A に分ける)
+    private static final Pattern GROUP_MARK = Pattern.compile("(.+?)[\\s\\u3000]+([A-D\\uFF21-\\uFF24])");
 
     private final RecipeRepository recipeRepository;
     private final CategoryRepository categoryRepository;
@@ -58,8 +65,12 @@ public class RecipeService {
         for (Ingredient ingredient : recipe.getIngredients()) {
             String quantity = quantityCalculator.calculate(
                     ingredient.getQuantity(), recipe.getServings(), servings);
-            result.add(new IngredientAmount(ingredient.getName(), ingredient.getQuantity(), quantity));
+            result.add(new IngredientAmount(ingredient.getName(), ingredient.getGroupLabel(),
+                    ingredient.getQuantity(), quantity));
         }
+        // まとまりのない材料を先に、そのあとA、B…の順に並べる(同じまとまりの中は登録した順のまま)
+        result.sort(Comparator.comparing(IngredientAmount::group,
+                Comparator.nullsFirst(String::compareTo)));
         return result;
     }
 
@@ -113,6 +124,7 @@ public class RecipeService {
         for (int i = 0; i < ingredients.size() && i < form.getIngredients().size(); i++) {
             form.getIngredients().get(i).setName(ingredients.get(i).getName());
             form.getIngredients().get(i).setQuantity(ingredients.get(i).getQuantity());
+            form.getIngredients().get(i).setGroupLabel(ingredients.get(i).getGroupLabel());
         }
 
         // 作り方も同じように入れていく
@@ -160,8 +172,20 @@ public class RecipeService {
             if (row.getName() == null || row.getName().isBlank()) {
                 continue;
             }
+            String name = row.getName();
+            String group = row.getGroupLabel();
+            // まとまりを選んでいなくても、材料名が「水 A」なら、水 と A に分ける
+            Matcher matcher = GROUP_MARK.matcher(name);
+            if (matcher.matches()) {
+                name = matcher.group(1);
+                if (group == null) {
+                    // 全角の「A」も、半角の「A」にそろえる
+                    group = Normalizer.normalize(matcher.group(2), Normalizer.Form.NFKC);
+                }
+            }
             Ingredient ingredient = new Ingredient();
-            ingredient.setName(row.getName());
+            ingredient.setName(name);
+            ingredient.setGroupLabel(group);
             ingredient.setQuantity(row.getQuantity());
             ingredient.setDisplayOrder(displayOrder);
             recipe.addIngredient(ingredient);

@@ -41,12 +41,19 @@
                     <th th:text="|お手本(${recipe.servings}人分)|">お手本</th>
                     <th th:text="|作る量(${servings}人分)|">作る量</th>
                 </tr>
-                <!-- 材料の数だけ行をくり返す -->
-                <tr th:each="row : ${ingredients}">
-                    <td th:text="${row.name()}">材料名</td>
-                    <td th:text="${row.baseQuantity()}">お手本の分量</td>
-                    <td><strong th:text="${row.quantity()}">作る分量</strong></td>
-                </tr>
+                <!-- 材料の数だけくり返す。th:blockは、HTMLには何も出さずに、くり返しだけをする入れ物 -->
+                <th:block th:each="row, stat : ${ingredients}">
+                    <!-- まとまり(A、B…)が変わるところに、見出しの行を入れる -->
+                    <tr class="group-head"
+                        th:if="${row.group() != null and (stat.first or ingredients[stat.index - 1].group() != row.group())}">
+                        <td colspan="3"><span class="group-badge" th:text="${row.group()}">A</span></td>
+                    </tr>
+                    <tr>
+                        <td th:text="${row.name()}">材料名</td>
+                        <td th:text="${row.baseQuantity()}">お手本の分量</td>
+                        <td><strong th:text="${row.quantity()}">作る分量</strong></td>
+                    </tr>
+                </th:block>
             </table>
         </section>
 

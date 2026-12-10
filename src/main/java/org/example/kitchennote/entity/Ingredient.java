@@ -23,6 +23,10 @@ public class Ingredient {
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
 
+    // まとまり(A、B…)。なければ null
+    @Column(name = "group_label", length = 5)
+    private String groupLabel;
+
     public Long getId() { return id; }
     public Recipe getRecipe() { return recipe; }
     public void setRecipe(Recipe recipe) { this.recipe = recipe; }
@@ -32,4 +36,6 @@ public class Ingredient {
     public void setQuantity(String quantity) { this.quantity = quantity; }
     public int getDisplayOrder() { return displayOrder; }
     public void setDisplayOrder(int displayOrder) { this.displayOrder = displayOrder; }
+    public String getGroupLabel() { return groupLabel; }
+    public void setGroupLabel(String groupLabel) { this.groupLabel = groupLabel; }
 }

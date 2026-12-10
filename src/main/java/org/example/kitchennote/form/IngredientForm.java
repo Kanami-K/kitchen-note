@@ -1,5 +1,6 @@
 package org.example.kitchennote.form;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 // 材料1行分の入れ物
@@ -13,6 +14,10 @@ public class IngredientForm {
     @Size(max = 50, message = "分量は50文字以内で入力してください")
     private String quantity;
 
+    // まとまり。A、B、C、Dのどれか(なしなら null)
+    @Pattern(regexp = "[A-D]", message = "まとまりはA〜Dから選んでください")
+    private String groupLabel;
+
     public String getName() { return name; }
     public void setName(String name) {
         this.name = (name == null) ? null : name.strip();
@@ -20,5 +25,10 @@ public class IngredientForm {
     public String getQuantity() { return quantity; }
     public void setQuantity(String quantity) {
         this.quantity = (quantity == null) ? null : quantity.strip();
+    }
+    public String getGroupLabel() { return groupLabel; }
+    public void setGroupLabel(String groupLabel) {
+        // 「-」を選んだとき(空)は、まとまりなし(null)にする
+        this.groupLabel = (groupLabel == null || groupLabel.isBlank()) ? null : groupLabel;
     }
 }

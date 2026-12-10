@@ -552,3 +552,35 @@ td:not(:first-child) {
     font-weight: 700;
     white-space: nowrap;
 }
+
+
+/* ===== 材料のまとまり(A、B…) ===== */
+/* 登録画面:まとまりを選ぶ欄は、せまくする */
+.ingredient-row select {
+    flex: 0 0 64px;
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+/* 選ぶ欄が先頭に来たので、1つ目の入力欄(材料名)を広くする */
+.ingredient-row input[type="text"]:first-of-type {
+    flex-grow: 2;
+}
+
+/* 詳細画面:まとまりの見出しの行 */
+.group-head td {
+    padding-top: 14px;
+    border-bottom: none;
+}
+
+/* 「A」「B」の丸い印 */
+.group-badge {
+    display: inline-block;
+    min-width: 28px;
+    padding: 2px 10px;
+    border-radius: 14px;
+    background: #0b6b66;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: center;
+}
