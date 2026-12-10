@@ -38,7 +38,7 @@ public class MenuController {
                       @RequestParam("servings") int servings,
                       RedirectAttributes redirectAttributes) {
         menuService.add(recipeId, servings);
-        redirectAttributes.addFlashAttribute("message", "今日の献立に追加しました");
+        redirectAttributes.addFlashAttribute("message", "今日の献立に追加しました！");
         return "redirect:/menu";
     }
 
@@ -46,7 +46,7 @@ public class MenuController {
     @PostMapping("/menu/{id}/delete")
     public String remove(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         menuService.remove(id);
-        redirectAttributes.addFlashAttribute("message", "献立から外しました");
+        redirectAttributes.addFlashAttribute("message", "献立から外しました！");
         return "redirect:/menu";
     }
 }

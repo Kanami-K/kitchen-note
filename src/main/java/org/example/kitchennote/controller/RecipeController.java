@@ -51,7 +51,7 @@ public class RecipeController {
             return "recipes/form";
         }
         Long id = recipeService.create(recipeForm);
-        redirectAttributes.addFlashAttribute("message", "レシピを登録しました");
+        redirectAttributes.addFlashAttribute("message", "レシピを登録しました！");
         return "redirect:/recipes/" + id;
     }
 
@@ -92,7 +92,7 @@ public class RecipeController {
             return "recipes/form";
         }
         recipeService.update(id, recipeForm);
-        redirectAttributes.addFlashAttribute("message", "レシピを更新しました");
+        redirectAttributes.addFlashAttribute("message", "レシピを更新しました！");
         return "redirect:/recipes/" + id;
     }
 
@@ -107,7 +107,7 @@ public class RecipeController {
     @PostMapping("/recipes/{id}/delete")
     public String delete(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         recipeService.delete(id);
-        redirectAttributes.addFlashAttribute("message", "レシピを削除しました");
+        redirectAttributes.addFlashAttribute("message", "レシピを削除しました！");
         return "redirect:/recipes";
     }
 

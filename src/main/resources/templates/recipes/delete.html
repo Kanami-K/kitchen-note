@@ -13,7 +13,7 @@
     <!-- 「削除する」を押すと、POSTで送られて本当に消える -->
     <form class="actions" th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post">
         <button type="submit" class="button-red">削除する</button>
-        <a th:href="@{/recipes/{id}(id=${recipe.id})}">キャンセル</a>
+        <a class="button button-white" th:href="@{/recipes/{id}(id=${recipe.id})}">キャンセル</a>
     </form>
 </main>
 </body>

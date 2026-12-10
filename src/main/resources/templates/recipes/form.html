@@ -95,11 +95,11 @@
                       maxlength="5000" placeholder="アレンジや感想など"></textarea>
             <span class="error" th:errors="*{memo}">エラー</span>
         </div>
-        <label><input type="checkbox" th:field="*{favorite}"> お気に入りに登録する</label>
+        <label class="check-pill"><input type="checkbox" th:field="*{favorite}"> ★ お気に入りに登録する</label>
 
         <div class="actions">
             <button type="submit" class="button-yellow">保存</button>
-            <a th:href="@{${cancelUrl}}">キャンセル</a>
+            <a class="button button-white" th:href="@{${cancelUrl}}">キャンセル</a>
         </div>
     </form>
 </main>

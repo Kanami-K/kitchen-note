@@ -382,3 +382,24 @@ td:not(:first-child) {
 .break {
     overflow-wrap: anywhere;
 }
+
+
+/* ===== お気に入りのチェック(丸いボタンの形) ===== */
+.check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 1px solid #5f918e;
+    border-radius: 22px;
+    background: #ffffff;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* チェックが入ったら、黄色くする */
+.check-pill:has(input:checked) {
+    border-color: #d9b52c;
+    background: #fff4c4;
+}
