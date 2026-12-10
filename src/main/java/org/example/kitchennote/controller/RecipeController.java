@@ -109,7 +109,8 @@ public class RecipeController {
         if (back.equals("detail")) {
             return "redirect:/recipes/" + id;
         }
-        return "redirect:" + listUrl(searchForm);
+        // 「#recipe-8」をつけると、押したレシピの位置まで画面が戻る
+        return "redirect:" + listUrl(searchForm) + "#recipe-" + id;
     }
 
     // 削除の確認画面を表示する(まだ消さない)

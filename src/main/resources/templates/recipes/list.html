@@ -47,11 +47,13 @@
         </div>
     </form>
 
-    <p class="note" th:unless="${recipes.isEmpty()}" th:text="|${recipes.size()}件見つかりました|">件数</p>
+    <!-- 件数。読みやすい大きさにする -->
+    <p class="result-count" th:unless="${recipes.isEmpty()}" th:text="|${recipes.size()}件見つかりました|">件数</p>
     <p th:if="${recipes.isEmpty()}">該当するレシピがありません</p>
 
     <ul class="recipe-list" th:unless="${recipes.isEmpty()}">
-        <li th:each="recipe : ${recipes}">
+        <!-- th:id:レシピごとに「recipe-8」のような名前をつける。☆/★を押した後、ここに戻るため -->
+        <li th:each="recipe : ${recipes}" th:id="|recipe-${recipe.id}|">
             <!-- ☆/★を押すと、お気に入りが切りかわる。今の検索条件も一緒に送る -->
             <form th:action="@{/recipes/{id}/favorite(id=${recipe.id})}" method="post">
                 <input type="hidden" name="back" value="list">

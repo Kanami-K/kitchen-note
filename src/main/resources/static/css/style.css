@@ -521,3 +521,23 @@ td:not(:first-child) {
 .today p {
     margin: 0;
 }
+
+/* 検索結果の件数を、読みやすい大きさにする */
+.search + .note {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+
+/* 検索結果の件数を、読みやすい大きさにする */
+.result-count {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* ☆/★を押して戻ったとき、レシピが画面のいちばん上にくっつかないように少し余白をとる */
+.recipe-list li {
+    scroll-margin-top: 120px;
+}
