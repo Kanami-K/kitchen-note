@@ -16,7 +16,8 @@
 <!-- 共通の部品2:ロゴとメニュー -->
 <header class="site-header" th:fragment="header">
     <div class="header-inner">
-        <a class="logo" th:href="@{/recipes}">
+        <!-- ロゴを押すと、ホームに戻る -->
+        <a class="logo" th:href="@{/}">
             <!-- レモンのマーク -->
             <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
                 <circle cx="17" cy="17" r="16" fill="#ffd84d"/>

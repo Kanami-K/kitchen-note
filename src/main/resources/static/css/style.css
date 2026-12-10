@@ -477,3 +477,47 @@ td:not(:first-child) {
     align-items: center;
     gap: 12px 16px;
 }
+
+
+/* ===== ホーム画面 ===== */
+/* カテゴリのボタンを横に並べる(入りきらなければ折り返す) */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* カテゴリの色はそのままで、押しやすい大きさにする */
+.chip {
+    padding: 10px 20px;
+    border-radius: 22px;
+    color: #23414a;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.chip:hover {
+    opacity: 0.85;
+}
+
+/* 今日の献立の黄色い箱。文字とボタンを横に並べる */
+.today {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 28px;
+    padding: 20px 24px;
+    border-radius: 20px;
+    background: #fff4c4;
+}
+
+.today h2 {
+    margin: 0 0 4px;
+}
+
+.today p {
+    margin: 0;
+}

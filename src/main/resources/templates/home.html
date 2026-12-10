@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('ホーム')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>今日は何を作る?</h1>
+
+    <!-- カテゴリのボタン。押すと、そのカテゴリで検索した一覧に移る -->
+    <nav class="chips" aria-label="カテゴリから探す">
+        <a th:each="category : ${categories}"
+           th:class="|category category-${category.id} chip|"
+           th:href="@{/recipes(categoryId=${category.id})}"
+           th:text="${category.name}">主菜</a>
+    </nav>
+
+    <!-- 今日の献立に何か入っているときだけ表示する -->
+    <section class="today" th:unless="${menuItems.isEmpty()}">
+        <div>
+            <h2>今日の献立</h2>
+            <!-- 料理名を「、」でつないで1行にする -->
+            <p th:text="${#strings.listJoin(menuItems.![recipe.name], '、')}">料理名</p>
+        </div>
+        <a class="button" th:href="@{/menu}">必要な材料を見る</a>
+    </section>
+
+    <!-- 最近とお気に入りを左右に並べる(スマホでは縦に並ぶ) -->
+    <div class="columns">
+        <section>
+            <h2>最近登録したレシピ</h2>
+            <p th:if="${recent.isEmpty()}">まだレシピがありません。右上の「レシピを登録」から始めましょう</p>
+            <ul class="recipe-list" th:unless="${recent.isEmpty()}">
+                <li th:each="recipe : ${recent}">
+                    <a class="recipe-name" th:href="@{/recipes/{id}(id=${recipe.id})}"
+                       th:text="${recipe.name}">料理名</a>
+                    <span th:class="|category category-${recipe.category.id}|"
+                          th:text="${recipe.category.name}">カテゴリ</span>
+                </li>
+            </ul>
+        </section>
+
+        <section>
+            <h2><span class="star" aria-hidden="true">★</span> お気に入り</h2>
+            <p th:if="${favorites.isEmpty()}">一覧の☆を押すと、ここに出ます</p>
+            <ul class="recipe-list" th:unless="${favorites.isEmpty()}">
+                <li th:each="recipe : ${favorites}">
+                    <a class="recipe-name" th:href="@{/recipes/{id}(id=${recipe.id})}"
+                       th:text="${recipe.name}">料理名</a>
+                    <span th:class="|category category-${recipe.category.id}|"
+                          th:text="${recipe.category.name}">カテゴリ</span>
+                </li>
+            </ul>
+            <p th:unless="${favorites.isEmpty()}">
+                <a th:href="@{/recipes(favorite=true)}">お気に入りをすべて見る</a>
+            </p>
+        </section>
+    </div>
+</main>
+</body>
+</html>

@@ -28,4 +28,10 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
                         @Param("categoryId") Long categoryId,
                         @Param("favoriteOnly") boolean favoriteOnly,
                         Sort sort);
+
+    // 新しく登録した順に、5件だけ取り出す(Top5 = 上から5件)
+    List<Recipe> findTop5ByOrderByCreatedAtDesc();
+
+    // お気に入りを、新しく登録した順に5件だけ取り出す
+    List<Recipe> findTop5ByFavoriteTrueOrderByCreatedAtDesc();
 }
