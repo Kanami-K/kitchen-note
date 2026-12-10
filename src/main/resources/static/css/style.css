@@ -584,3 +584,81 @@ td:not(:first-child) {
     font-weight: 700;
     text-align: center;
 }
+
+
+/* ===== 食材リスト ===== */
+/* 追加の箱は、下と少しあける */
+.food-add {
+    margin-bottom: 28px;
+}
+
+/* 名前・種類・別名・ボタンを横に並べる(入りきらなければ折り返す) */
+.food-add-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.food-add-form .field {
+    margin: 0;
+}
+
+/* 別名の欄は広くする */
+.food-aliases {
+    flex: 1 1 260px;
+}
+
+.food-aliases input[type="text"] {
+    width: 100%;
+}
+
+/* 食材の一覧 */
+.food-list {
+    margin: 0 0 28px;
+    padding: 4px 20px;
+    border-radius: 20px;
+    background: #ffffff;
+    list-style: none;
+}
+
+/* 1品分:名前、別名の欄、ボタンを横に並べる */
+.food-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #d8eeeb;
+    scroll-margin-top: 120px;
+}
+
+.food-list li:last-child {
+    border-bottom: none;
+}
+
+.food-list form {
+    margin: 0;
+}
+
+.food-name {
+    width: 9em;
+    font-weight: 700;
+}
+
+/* 別名の欄と保存ボタン。欄を広げる */
+.food-alias-form {
+    display: flex;
+    flex: 1 1 260px;
+    gap: 8px;
+}
+
+.food-alias-form input[type="text"] {
+    flex: 1;
+    min-width: 0;
+}
+
+/* 削除は目立ちすぎないように、文字を赤くするだけ */
+.food-delete {
+    color: #b3354a;
+}
