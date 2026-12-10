@@ -17,9 +17,9 @@ import java.util.regex.Pattern;
 @Component
 public class QuantityCalculator {
 
-    // 文字の中から数字を探すための形(「1と1/2」「1/2」「2」「1.5」を見つける)
+    // 文字の中から数字を探すための形(「1と1/2」「4・1/2」「1/2」「2」「1.5」を見つける)
     private static final Pattern NUMBER =
-            Pattern.compile("(?:(\\d+)[と ])?(\\d+)/(\\d+)|\\d+(?:\\.\\d+)?");
+            Pattern.compile("(?:(\\d+)[と ・])?(\\d+)/(\\d+)|\\d+(?:\\.\\d+)?");
 
     // 例:calculate("大さじ2", 2, 3) → 「大さじ3」
     public String calculate(String quantity, int baseServings, int targetServings) {

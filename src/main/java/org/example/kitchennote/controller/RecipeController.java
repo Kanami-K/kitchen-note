@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.example.kitchennote.entity.Recipe;
 import org.example.kitchennote.form.RecipeForm;
 import org.example.kitchennote.form.SearchForm;
+import org.example.kitchennote.service.FoodService;
 import org.example.kitchennote.service.RecipeService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,9 +22,11 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class RecipeController {
 
     private final RecipeService recipeService;
+    private final FoodService foodService;
 
-    public RecipeController(RecipeService recipeService) {
+    public RecipeController(RecipeService recipeService, FoodService foodService) {
         this.recipeService = recipeService;
+        this.foodService = foodService;
     }
 
     // 一覧画面を表示する。URLの ?keyword=鶏 などが、SearchFormに入る
@@ -135,6 +138,8 @@ public class RecipeController {
         model.addAttribute("pageTitle", pageTitle);
         model.addAttribute("formAction", formAction);
         model.addAttribute("cancelUrl", cancelUrl);
+        // 材料名の入力候補(食材リストの名前)
+        model.addAttribute("foodNames", foodService.findAllNames());
     }
 
     // 検索条件をつけた一覧のURLを作る(例:/recipes?ingredient=鶏&favorite=true)

@@ -46,8 +46,12 @@
         <div class="columns">
             <section>
                 <h2>材料(1つ以上)</h2>
-                <p class="note">使わない行は空のままで大丈夫です。左の「-」で、A・Bのまとまりを選べます</p>
+                <p class="note">使わない行は空のままで大丈夫です。左の「-」で、A・Bのまとまりを選べます。材料名は、打つと候補が出ます</p>
                 <p class="error" th:errors="*{ingredientEntered}">エラー</p>
+                <!-- 材料名の入力候補。食材リストの名前が、打った文字に合わせて出てくる -->
+                <datalist id="food-names">
+                    <option th:each="foodName : ${foodNames}" th:value="${foodName}"></option>
+                </datalist>
                 <!-- 材料の行を15回くり返す -->
                 <div class="ingredient-row" th:each="row, stat : *{ingredients}">
                     <!-- まとまり(A、B…)。レシピで「A」「B」とまとめて書いてある材料に使う -->
@@ -59,7 +63,8 @@
                         <option value="C">C</option>
                         <option value="D">D</option>
                     </select>
-                    <input type="text" th:field="*{ingredients[__${stat.index}__].name}"
+                    <!-- list="food-names":上の候補を使う -->
+                    <input type="text" th:field="*{ingredients[__${stat.index}__].name}" list="food-names"
                            th:aria-label="|材料名${stat.count}|" placeholder="材料名" maxlength="100">
                     <input type="text" th:field="*{ingredients[__${stat.index}__].quantity}"
                            th:aria-label="|分量${stat.count}|" placeholder="分量" maxlength="50">
