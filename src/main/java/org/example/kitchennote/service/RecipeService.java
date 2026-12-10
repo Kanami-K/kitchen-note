@@ -11,9 +11,9 @@ import org.example.kitchennote.repository.CategoryRepository;
 import org.example.kitchennote.repository.RecipeRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,16 +62,70 @@ public class RecipeService {
         return categoryRepository.findAll(Sort.by("id"));
     }
 
-    // 入力内容をレシピとして保存する
+    // 新しいレシピとして保存する
     // @Transactional:途中で失敗したら、保存を全部なかったことにする
     @Transactional
-    public long create(RecipeForm form) {
+    public Long create(RecipeForm form) {
+        Recipe recipe = new Recipe();
+        applyForm(form, recipe);
+        recipeRepository.save(recipe);
+        // 保存したレシピのIDを返す(登録後に詳細画面へ移動するため)
+        return recipe.getId();
+    }
+
+    // 登録済みのレシピを、入力内容で書きかえる
+    @Transactional
+    public void update(Long id, RecipeForm form) {
+        Recipe recipe = findById(id);
+        // 材料と作り方をいったん全部外す(DBからも消える)
+        recipe.getIngredients().clear();
+        recipe.getSteps().clear();
+        // 入力内容で、作り直す
+        applyForm(form, recipe);
+        recipeRepository.save(recipe);
+    }
+
+    // 登録済みのレシピを、入力画面用のRecipeFormに詰めかえる(編集画面で使う)
+    public RecipeForm toForm(Recipe recipe) {
+        // 新しいRecipeFormには、空の行(材料15行、作り方10行)が用意されている
+        RecipeForm form = new RecipeForm();
+        form.setName(recipe.getName());
+        form.setCategoryId(recipe.getCategory().getId());
+        form.setServings(recipe.getServings());
+        form.setSourceUrl(recipe.getSourceUrl());
+        form.setSourceName(recipe.getSourceName());
+        form.setBookPage(recipe.getBookPage());
+        form.setMemo(recipe.getMemo());
+        form.setFavorite(recipe.isFavorite());
+
+        // 上の行から順に、登録済みの材料を入れていく
+        List<Ingredient> ingredients = recipe.getIngredients();
+        for (int i = 0; i < ingredients.size() && i < form.getIngredients().size(); i++) {
+            form.getIngredients().get(i).setName(ingredients.get(i).getName());
+            form.getIngredients().get(i).setQuantity(ingredients.get(i).getQuantity());
+        }
+
+        // 作り方も同じように入れていく
+        List<RecipeStep> steps = recipe.getSteps();
+        for (int i = 0; i < steps.size() && i < form.getSteps().size(); i++) {
+            form.getSteps().get(i).setDescription(steps.get(i).getDescription());
+        }
+        return form;
+    }
+
+    // レシピを削除する。材料と作り方も一緒に消える
+    @Transactional
+    public void delete(Long id) {
+        Recipe recipe = findById(id);
+        recipeRepository.delete(recipe);
+    }
+
+    // 入力内容を、保存用のRecipeに詰めかえる(登録と編集で共通)
+    private void applyForm(RecipeForm form, Recipe recipe) {
         // 選ばれたIDのカテゴリをDBから探す。なければエラーにする
         Category category = categoryRepository.findById(form.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("カテゴリが見つかりません"));
 
-        // 入力用のRecipeFormから、保存用のRecipeに詰めかえる
-        Recipe recipe = new Recipe();
         recipe.setName(form.getName());
         recipe.setCategory(category);
         recipe.setServings(form.getServings());
@@ -81,10 +135,9 @@ public class RecipeService {
         recipe.setMemo(form.getMemo());
         recipe.setFavorite(form.isFavorite());
 
-        // 材料を上から1行ずつ見ていく
+        // 材料を上から1行ずつ見ていく。空の行は飛ばす
         int displayOrder = 1;
         for (IngredientForm row : form.getIngredients()) {
-            // 材料名が空の行は、何もせずに次の行へ進む
             if (row.getName() == null || row.getName().isBlank()) {
                 continue;
             }
@@ -93,7 +146,6 @@ public class RecipeService {
             ingredient.setQuantity(row.getQuantity());
             ingredient.setDisplayOrder(displayOrder);
             recipe.addIngredient(ingredient);
-            // 番号を1つ増やす
             displayOrder++;
         }
 
@@ -109,19 +161,5 @@ public class RecipeService {
             recipe.addStep(step);
             stepNumber++;
         }
-
-        // DBに保存する。材料と作り方も一緒に保存される
-        recipeRepository.save(recipe);
-
-        // 保存したレシピのIDを返す(登録後に詳細画面へ移動するため)
-        return recipe.getId();
-    }
-
-
-    // レシピを削除する。材料と作り方も一緒に消える
-    @Transactional
-    public void delete(Long id) {
-        Recipe recipe = findById(id);
-        recipeRepository.delete(recipe);
     }
 }

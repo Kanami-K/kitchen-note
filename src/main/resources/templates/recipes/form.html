@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('レシピを登録')}"></head>
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main>
-    <h1>レシピを登録</h1>
+    <h1 th:text="${pageTitle}">レシピを登録</h1>
 
     <!-- th:object:入力内容をrecipeFormに入れる、という指定 -->
-    <form th:action="@{/recipes}" th:object="${recipeForm}" method="post">
+    <form th:action="@{${formAction}}" th:object="${recipeForm}" method="post">
 
         <!-- 必須の項目は、白い箱にまとめる -->
         <div class="card">
@@ -99,7 +99,7 @@
 
         <div class="actions">
             <button type="submit" class="button-yellow">保存</button>
-            <a th:href="@{/recipes}">キャンセル</a>
+            <a th:href="@{${cancelUrl}}">キャンセル</a>
         </div>
     </form>
 </main>

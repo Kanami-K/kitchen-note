@@ -78,6 +78,7 @@
 
     <div class="actions">
         <a class="button button-white" th:href="@{/recipes}">一覧へ戻る</a>
+        <a class="button" th:href="@{/recipes/{id}/edit(id=${recipe.id})}">編集</a>
         <a class="button button-red" th:href="@{/recipes/{id}/delete(id=${recipe.id})}">削除</a>
     </div>
 </main>

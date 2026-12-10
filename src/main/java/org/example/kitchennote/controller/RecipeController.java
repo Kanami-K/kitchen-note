@@ -34,14 +34,28 @@ public class RecipeController {
     // 登録画面を表示する
     @GetMapping("/recipes/new")
     public String newForm(Model model) {
-        // 空の入れ物と、カテゴリの選択肢をHTMLに渡す
         model.addAttribute("recipeForm", new RecipeForm());
-        model.addAttribute("categories", recipeService.findAllCategories());
+        prepareForm(model, "レシピを登録", "/recipes", "/recipes");
         return "recipes/form";
     }
 
+    // 登録画面で「保存」が押されたら動く
+    @PostMapping("/recipes")
+    public String create(@Valid @ModelAttribute RecipeForm recipeForm,
+                         BindingResult bindingResult,
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
+        // エラーがあれば、保存せずに登録画面をもう一度表示する
+        if (bindingResult.hasErrors()) {
+            prepareForm(model, "レシピを登録", "/recipes", "/recipes");
+            return "recipes/form";
+        }
+        Long id = recipeService.create(recipeForm);
+        redirectAttributes.addFlashAttribute("message", "レシピを登録しました");
+        return "redirect:/recipes/" + id;
+    }
+
     // 詳細画面を表示する。{id}には、レシピの番号が入る
-    // @RequestParam:URLの「?servings=3」の数字を受け取る。なくてもよい
     @GetMapping("/recipes/{id}")
     public String detail(@PathVariable("id") Long id,
                          @RequestParam(name = "servings", required = false) Integer servings,
@@ -57,28 +71,30 @@ public class RecipeController {
         return "recipes/detail";
     }
 
-    // 登録画面で「保存」が押されたら動く
-    // @Valid:RecipeFormに書いたルールでチェックする
-    // BindingResult:チェックの結果が入る。必ずRecipeFormのすぐ後ろに書く
-    @PostMapping("/recipes")
-    public String create(@Valid @ModelAttribute RecipeForm recipeForm,
+    // 編集画面を表示する。登録画面に、今の内容を入れて使い回す
+    @GetMapping("/recipes/{id}/edit")
+    public String editForm(@PathVariable("id") Long id, Model model) {
+        Recipe recipe = recipeService.findById(id);
+        model.addAttribute("recipeForm", recipeService.toForm(recipe));
+        prepareForm(model, "レシピを編集", "/recipes/" + id, "/recipes/" + id);
+        return "recipes/form";
+    }
+
+    // 編集画面で「保存」が押されたら動く
+    @PostMapping("/recipes/{id}")
+    public String update(@PathVariable("id") Long id,
+                         @Valid @ModelAttribute RecipeForm recipeForm,
                          BindingResult bindingResult,
                          Model model,
                          RedirectAttributes redirectAttributes) {
-        // エラーがあれば、保存せずに登録画面をもう一度表示する
         if (bindingResult.hasErrors()) {
-            // カテゴリの選択肢は、もう一度渡す必要がある
-            model.addAttribute("categories", recipeService.findAllCategories());
+            prepareForm(model, "レシピを編集", "/recipes/" + id, "/recipes/" + id);
             return "recipes/form";
         }
-
-        Long id = recipeService.create(recipeForm);
-        // 移動先の画面で、1回だけ表示するメッセージ
-        redirectAttributes.addFlashAttribute("message", "レシピを登録しました");
-        // 保存が終わったら、登録したレシピの詳細画面に移動する
+        recipeService.update(id, recipeForm);
+        redirectAttributes.addFlashAttribute("message", "レシピを更新しました");
         return "redirect:/recipes/" + id;
     }
-
 
     // 削除の確認画面を表示する(まだ消さない)
     @GetMapping("/recipes/{id}/delete")
@@ -93,5 +109,14 @@ public class RecipeController {
         recipeService.delete(id);
         redirectAttributes.addFlashAttribute("message", "レシピを削除しました");
         return "redirect:/recipes";
+    }
+
+    // 登録画面に必要なものを渡す(登録と編集で共通)
+    // pageTitle:画面の名前、formAction:保存先、cancelUrl:キャンセルの戻り先
+    private void prepareForm(Model model, String pageTitle, String formAction, String cancelUrl) {
+        model.addAttribute("categories", recipeService.findAllCategories());
+        model.addAttribute("pageTitle", pageTitle);
+        model.addAttribute("formAction", formAction);
+        model.addAttribute("cancelUrl", cancelUrl);
     }
 }
