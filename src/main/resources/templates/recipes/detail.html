@@ -14,7 +14,11 @@
                   th:text="${recipe.category.name}">カテゴリ</span>
             <h1 th:text="${recipe.name}">料理名</h1>
         </div>
-        <span th:if="${recipe.favorite}"><span class="star">★</span> お気に入り</span>
+        <form th:action="@{/recipes/{id}/favorite(id=${recipe.id})}" method="post">
+            <input type="hidden" name="back" value="detail">
+            <button type="submit" class="button-white"
+                    th:text="${recipe.favorite} ? '★ お気に入り登録中' : '☆ お気に入りに登録'">☆ お気に入りに登録</button>
+        </form>
     </div>
 
     <!-- 材料と作り方を左右に並べる(スマホでは縦に並ぶ) -->

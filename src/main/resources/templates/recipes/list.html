@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<!-- th:replace:fragments.htmlの部品に置きかえる -->
 <head th:replace="~{fragments :: head('レシピ一覧')}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
@@ -10,13 +9,26 @@
     <!-- メッセージがあるときだけ表示する -->
     <p class="message" th:if="${message}" th:text="${message}">メッセージ</p>
 
+    <!-- すべて/お気に入りだけ の切りかえ。見るだけなのでリンク(GET) -->
+    <nav class="tabs" aria-label="表示の切りかえ">
+        <a class="tab" th:classappend="${favoriteOnly} ? '' : 'active'" th:href="@{/recipes}">すべて</a>
+        <a class="tab" th:classappend="${favoriteOnly} ? 'active' : ''"
+           th:href="@{/recipes(favorite=true)}">★ お気に入り</a>
+    </nav>
+
     <p th:if="${recipes.isEmpty()}">該当するレシピがありません</p>
 
     <ul class="recipe-list" th:unless="${recipes.isEmpty()}">
         <!-- レシピの数だけ<li>をくり返す -->
         <li th:each="recipe : ${recipes}">
-            <!-- お気に入りなら★、そうでなければ空にする -->
-            <span class="star" th:text="${recipe.favorite} ? '★' : ''">★</span>
+            <!-- ☆/★を押すと、お気に入りが切りかわる(データが変わるのでPOST) -->
+            <form th:action="@{/recipes/{id}/favorite(id=${recipe.id})}" method="post">
+                <input type="hidden" name="back" value="list">
+                <input type="hidden" name="favoriteOnly" th:value="${favoriteOnly}">
+                <button type="submit" class="star-button"
+                        th:text="${recipe.favorite} ? '★' : '☆'"
+                        th:aria-label="${recipe.favorite} ? |${recipe.name}をお気に入りから外す| : |${recipe.name}をお気に入りに登録|">☆</button>
+            </form>
             <a class="recipe-name" th:href="@{/recipes/{id}(id=${recipe.id})}"
                th:text="${recipe.name}">料理名</a>
             <!-- カテゴリのIDによって、色が変わる -->

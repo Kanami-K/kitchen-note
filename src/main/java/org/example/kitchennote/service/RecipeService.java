@@ -34,9 +34,13 @@ public class RecipeService {
         this.quantityCalculator = quantityCalculator;
     }
 
-    // レシピを全件、新しく登録した順に取り出す
-    public List<Recipe> findAll() {
-        return recipeRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+    // レシピを新しく登録した順に取り出す。favoriteOnlyがtrueなら、お気に入りだけ
+    public List<Recipe> findAll(boolean favoriteOnly) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        if (favoriteOnly) {
+            return recipeRepository.findByFavoriteTrue(sort);
+        }
+        return recipeRepository.findAll(sort);
     }
 
     // IDを使って、レシピを1件だけ取り出す
@@ -111,6 +115,14 @@ public class RecipeService {
             form.getSteps().get(i).setDescription(steps.get(i).getDescription());
         }
         return form;
+    }
+
+    // お気に入りを切り替える(★なら☆に、☆なら★に)
+    @Transactional
+    public void toggleFavorite(Long id) {
+        Recipe recipe = findById(id);
+        // ! は「反対にする」という意味
+        recipe.setFavorite(!recipe.isFavorite());
     }
 
     // レシピを削除する。材料と作り方も一緒に消える

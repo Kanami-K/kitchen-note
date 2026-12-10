@@ -24,10 +24,12 @@ public class RecipeController {
         this.recipeService = recipeService;
     }
 
-    // 一覧画面を表示する
+    // 一覧画面を表示する。URLに ?favorite=true がつくと、お気に入りだけ
     @GetMapping("/recipes")
-    public String list(Model model) {
-        model.addAttribute("recipes", recipeService.findAll());
+    public String list(@RequestParam(name = "favorite", defaultValue = "false") boolean favoriteOnly,
+                       Model model) {
+        model.addAttribute("recipes", recipeService.findAll(favoriteOnly));
+        model.addAttribute("favoriteOnly", favoriteOnly);
         return "recipes/list";
     }
 
@@ -94,6 +96,20 @@ public class RecipeController {
         recipeService.update(id, recipeForm);
         redirectAttributes.addFlashAttribute("message", "レシピを更新しました！");
         return "redirect:/recipes/" + id;
+    }
+
+    // ☆/★が押されたら、お気に入りを切り替える
+    // back:押した画面(list か detail)、favoriteOnly:一覧で「お気に入りだけ」を見ていたか
+    @PostMapping("/recipes/{id}/favorite")
+    public String toggleFavorite(@PathVariable("id") Long id,
+                                 @RequestParam(name = "back", defaultValue = "list") String back,
+                                 @RequestParam(name = "favoriteOnly", defaultValue = "false") boolean favoriteOnly) {
+        recipeService.toggleFavorite(id);
+        // 押した画面に戻る。戻り先は、決まった2つの中からだけ選ぶ
+        if (back.equals("detail")) {
+            return "redirect:/recipes/" + id;
+        }
+        return favoriteOnly ? "redirect:/recipes?favorite=true" : "redirect:/recipes";
     }
 
     // 削除の確認画面を表示する(まだ消さない)

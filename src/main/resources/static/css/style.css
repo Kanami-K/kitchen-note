@@ -403,3 +403,46 @@ td:not(:first-child) {
     border-color: #d9b52c;
     background: #fff4c4;
 }
+
+
+/* ===== お気に入りの☆/★ボタン ===== */
+.star-button {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #9a6700;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.star-button:hover {
+    background: #fff4c4;
+    opacity: 1;
+}
+
+/* ===== 一覧の上の切りかえ(すべて/お気に入り) ===== */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tab {
+    padding: 8px 20px;
+    border: 1px solid #5f918e;
+    border-radius: 22px;
+    background: #ffffff;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+/* 今選んでいるほう */
+.tab.active {
+    border-color: #0b6b66;
+    background: #0b6b66;
+    color: #ffffff;
+}
