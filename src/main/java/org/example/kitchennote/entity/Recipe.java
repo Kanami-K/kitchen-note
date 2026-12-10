@@ -16,10 +16,13 @@ public class Recipe {
     @Column(nullable = false, length = 255)
     private String name;
 
+    // 並び替え用のよみがな(ひらがな)
+    @Column(name = "name_kana", nullable = false, length = 255)
+    private String nameKana;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id")
     private Category category;
-
 
     // お手本のレシピが何人分か
     @Column(nullable = false)
@@ -78,6 +81,8 @@ public class Recipe {
     public Long getId() { return id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+    public String getNameKana() { return nameKana; }
+    public void setNameKana(String nameKana) { this.nameKana = nameKana; }
     public Category getCategory() { return category; }
     public void setCategory(Category category) { this.category = category; }
     public int getServings() { return servings; }

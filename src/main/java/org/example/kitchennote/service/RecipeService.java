@@ -37,9 +37,9 @@ public class RecipeService {
 
     // 検索条件に合うレシピを取り出す
     public List<Recipe> search(SearchForm form) {
-        // 料理名順か、新しい順か
+        // 料理名順なら、よみがなで並べる。よみがなが同じなら料理名で
         Sort sort = "name".equals(form.getSort())
-                ? Sort.by("name")
+                ? Sort.by("nameKana").and(Sort.by("name"))
                 : Sort.by(Sort.Direction.DESC, "createdAt");
         return recipeRepository.search(form.getKeyword(), form.getIngredient(),
                 form.getCategoryId(), form.isFavorite(), sort);
@@ -96,6 +96,10 @@ public class RecipeService {
         // 新しいRecipeFormには、空の行(材料15行、作り方10行)が用意されている
         RecipeForm form = new RecipeForm();
         form.setName(recipe.getName());
+        // よみがなが料理名から作ったものなら、入力欄は空にしておく
+        if (!recipe.getNameKana().equals(toSortKana(null, recipe.getName()))) {
+            form.setNameKana(recipe.getNameKana());
+        }
         form.setCategoryId(recipe.getCategory().getId());
         form.setServings(recipe.getServings());
         form.setSourceUrl(recipe.getSourceUrl());
@@ -141,6 +145,7 @@ public class RecipeService {
                 .orElseThrow(() -> new IllegalArgumentException("カテゴリが見つかりません"));
 
         recipe.setName(form.getName());
+        recipe.setNameKana(toSortKana(form.getNameKana(), form.getName()));
         recipe.setCategory(category);
         recipe.setServings(form.getServings());
         recipe.setSourceUrl(form.getSourceUrl());
@@ -175,5 +180,19 @@ public class RecipeService {
             recipe.addStep(step);
             stepNumber++;
         }
+    }
+
+    // 並び替え用のよみがなを作る。空なら料理名を使い、カタカナはひらがなにする
+    private String toSortKana(String kana, String name) {
+        String text = (kana == null || kana.isBlank()) ? name : kana.strip();
+        StringBuilder result = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            // 「ァ」から「ヶ」のカタカナは、番号を0x60引くと、同じ音のひらがなになる
+            if (c >= 'ァ' && c <= 'ヶ') {
+                c = (char) (c - 0x60);
+            }
+            result.append(c);
+        }
+        return result.toString();
     }
 }

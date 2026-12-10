@@ -19,6 +19,10 @@ public class RecipeForm {
     @Size(max = 255, message = "料理名は255文字以内で入力してください")
     private String name;
 
+    // よみがな(任意)
+    @Size(max = 255, message = "よみがなは255文字以内で入力してください")
+    private String nameKana;
+
     // @NotNull:選ばれていないとダメ
     @NotNull(message = "カテゴリを選んでください")
     private Long categoryId;
@@ -73,6 +77,10 @@ public class RecipeForm {
         // strip():前後のスペースを取りのぞく(全角スペースも消える)
         this.name = (name == null) ? null : name.strip();
     }
+
+    public String getNameKana() { return nameKana; }
+    public void setNameKana(String nameKana) { this.nameKana = blankToNull(nameKana); }
+
     public Long getCategoryId() { return categoryId; }
     public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
     public Integer getServings() { return servings; }

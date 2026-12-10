@@ -17,6 +17,12 @@
                 <!-- th:errors:エラーがあるときだけ、メッセージを表示する -->
                 <span class="error" th:errors="*{name}">エラー</span>
             </div>
+            <div class="field">
+                <label for="nameKana">よみがな(任意)</label>
+                <input type="text" th:field="*{nameKana}" maxlength="255" placeholder="例:おやこどん">
+                <span class="note">入れると、料理名順で並べるときに使います</span>
+                <span class="error" th:errors="*{nameKana}">エラー</span>
+            </div>
             <div class="columns">
                 <div class="field">
                     <label for="categoryId">カテゴリ(必須)</label>
@@ -95,6 +101,7 @@
                       maxlength="5000" placeholder="アレンジや感想など"></textarea>
             <span class="error" th:errors="*{memo}">エラー</span>
         </div>
+
         <label class="check-pill"><input type="checkbox" th:field="*{favorite}"> ★ お気に入りに登録する</label>
 
         <div class="actions">
