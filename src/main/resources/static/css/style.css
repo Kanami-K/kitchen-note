@@ -662,3 +662,10 @@ td:not(:first-child) {
 .food-delete {
     color: #b3354a;
 }
+
+/* お助けコメント(小さい文字の一言) */
+.small-note {
+    margin: 4px 0 8px;
+    font-size: 15px;
+    color: #4a6b70;
+}
