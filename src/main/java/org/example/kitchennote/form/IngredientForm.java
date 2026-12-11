@@ -1,5 +1,6 @@
 package org.example.kitchennote.form;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -30,5 +31,13 @@ public class IngredientForm {
     public void setGroupLabel(String groupLabel) {
         // 「-」を選んだとき(空)は、まとまりなし(null)にする
         this.groupLabel = (groupLabel == null || groupLabel.isBlank()) ? null : groupLabel;
+    }
+
+    // 分量だけ入っていて、材料名が空の行はエラーにする(そのままだと、保存のときに消えてしまうため)
+    @AssertTrue(message = "材料名も入れてください")
+    public boolean isNameFilled() {
+        boolean noName = (name == null || name.isBlank());
+        boolean hasQuantity = (quantity != null && !quantity.isBlank());
+        return !(noName && hasQuantity);
     }
 }

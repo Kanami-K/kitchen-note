@@ -79,8 +79,8 @@ public class MenuService {
                 .orElseGet(MenuItem::new);
         item.setMenuDate(today);
         item.setRecipe(recipe);
-        // 1より小さい数が送られてきたら、お手本の人数にする
-        item.setServings(servings < 1 ? recipe.getServings() : servings);
+        // 1より小さい数が送られてきたら、お手本の人数にする。99より大きいときは99にする
+        item.setServings(servings < 1 ? recipe.getServings() : Math.min(servings, 99));
         menuItemRepository.save(item);
     }
 

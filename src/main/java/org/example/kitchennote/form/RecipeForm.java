@@ -2,6 +2,7 @@ package org.example.kitchennote.form;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -27,9 +28,10 @@ public class RecipeForm {
     @NotNull(message = "カテゴリを選んでください")
     private Long categoryId;
 
-    // @Min:1より小さい数はダメ
+    // @Min:1より小さい数はダメ  @Max:99より大きい数はダメ
     @NotNull(message = "何人分かを入力してください")
     @Min(value = 1, message = "1以上の数を入力してください")
+    @Max(value = 99, message = "99以下の数を入力してください")
     private Integer servings;
 
     // List:同じ種類のものを順番に並べる入れ物

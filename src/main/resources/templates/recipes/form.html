@@ -36,7 +36,7 @@
                 </div>
                 <div class="field">
                     <label for="servings">お手本は何人分?(必須)</label>
-                    <span><input type="number" th:field="*{servings}" min="1" required> 人分</span>
+                    <span><input type="number" th:field="*{servings}" min="1" max="99" required> 人分</span>
                     <span class="error" th:errors="*{servings}">エラー</span>
                 </div>
             </div>
@@ -71,6 +71,7 @@
                     <input type="text" th:field="*{ingredients[__${stat.index}__].quantity}"
                            th:aria-label="|分量${stat.count}|" placeholder="分量" maxlength="50">
                     <span class="error" th:errors="*{ingredients[__${stat.index}__].name}">エラー</span>
+                    <span class="error" th:errors="*{ingredients[__${stat.index}__].nameFilled}">エラー</span>
                     <span class="error" th:errors="*{ingredients[__${stat.index}__].quantity}">エラー</span>
                     <span class="error" th:errors="*{ingredients[__${stat.index}__].groupLabel}">エラー</span>
                 </div>

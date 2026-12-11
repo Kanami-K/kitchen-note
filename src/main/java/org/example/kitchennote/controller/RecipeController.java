@@ -67,10 +67,11 @@ public class RecipeController {
                          @RequestParam(name = "servings", required = false) Integer servings,
                          Model model) {
         Recipe recipe = recipeService.findById(id);
-        // 人数が選ばれていないときは、お手本の人数にする
+        // 人数が選ばれていないときは、お手本の人数にする。99より大きいときは99にする
         if (servings == null || servings < 1) {
             servings = recipe.getServings();
         }
+        servings = Math.min(servings, 99);
         model.addAttribute("recipe", recipe);
         model.addAttribute("servings", servings);
         model.addAttribute("ingredients", recipeService.calculateIngredients(recipe, servings));

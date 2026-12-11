@@ -17,7 +17,8 @@
         </div>
         <div class="field">
             <label for="ingredient">材料名</label>
-            <input type="text" id="ingredient" name="ingredient" th:value="${searchForm.ingredient}">
+            <input type="text" id="ingredient" name="ingredient" th:value="${searchForm.ingredient}"
+                   placeholder="例:たまねぎ">
         </div>
         <div class="field">
             <label for="categoryId">カテゴリ</label>
@@ -46,6 +47,8 @@
             <a th:href="@{/recipes}">条件をクリア</a>
         </div>
     </form>
+    <!-- お助けコメント:検索のしかた -->
+    <p class="small-note">カタカナとひらがなの違いは気にせず探せます。材料名は「玉ねぎ」でも「たまねぎ」でも見つかります</p>
 
     <!-- 件数。読みやすい大きさにする -->
     <p class="result-count" th:unless="${recipes.isEmpty()}" th:text="|${recipes.size()}件見つかりました|">件数</p>

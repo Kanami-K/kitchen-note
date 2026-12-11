@@ -10,22 +10,14 @@ import java.util.List;
 
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
-    // 条件に合うレシピを探す。条件が空(null)のときは、その条件を使わない
-    // like '%鶏%' は「どこかに鶏が入っている」という意味
+    // カテゴリとお気に入りの条件に合うレシピを探す。条件が空(null)のときは、その条件を使わない
+    // 料理名と材料名の条件は、書き方のゆれをそろえて比べたいので、RecipeServiceのほうで調べる
     @Query("""
             select r from Recipe r
-            where (:keyword is null
-                   or lower(r.name) like lower(concat('%', :keyword, '%')))
-              and (:ingredient is null
-                   or exists (select i from Ingredient i
-                              where i.recipe = r
-                                and lower(i.name) like lower(concat('%', :ingredient, '%'))))
-              and (:categoryId is null or r.category.id = :categoryId)
+            where (:categoryId is null or r.category.id = :categoryId)
               and (:favoriteOnly = false or r.favorite = true)
             """)
-    List<Recipe> search(@Param("keyword") String keyword,
-                        @Param("ingredient") String ingredient,
-                        @Param("categoryId") Long categoryId,
+    List<Recipe> search(@Param("categoryId") Long categoryId,
                         @Param("favoriteOnly") boolean favoriteOnly,
                         Sort sort);
 

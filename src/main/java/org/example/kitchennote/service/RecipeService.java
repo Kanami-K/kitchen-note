@@ -20,6 +20,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,23 +34,84 @@ public class RecipeService {
     private final RecipeRepository recipeRepository;
     private final CategoryRepository categoryRepository;
     private final QuantityCalculator quantityCalculator;
+    private final FoodService foodService;
 
     public RecipeService(RecipeRepository recipeRepository,
                          CategoryRepository categoryRepository,
-                         QuantityCalculator quantityCalculator) {
+                         QuantityCalculator quantityCalculator,
+                         FoodService foodService) {
         this.recipeRepository = recipeRepository;
         this.categoryRepository = categoryRepository;
         this.quantityCalculator = quantityCalculator;
+        this.foodService = foodService;
     }
 
     // 検索条件に合うレシピを取り出す
+    // @Transactional(readOnly = true):読むだけの処理。材料を取り出すあいだ、DBとのつながりを保つ
+    @Transactional(readOnly = true)
     public List<Recipe> search(SearchForm form) {
         // 料理名順なら、よみがなで並べる。よみがなが同じなら料理名で
         Sort sort = "name".equals(form.getSort())
                 ? Sort.by("nameKana").and(Sort.by("name"))
                 : Sort.by(Sort.Direction.DESC, "createdAt");
-        return recipeRepository.search(form.getKeyword(), form.getIngredient(),
-                form.getCategoryId(), form.isFavorite(), sort);
+        // 1. カテゴリとお気に入りの条件で、DBから取り出す
+        List<Recipe> recipes = recipeRepository.search(form.getCategoryId(), form.isFavorite(), sort);
+
+        // 2. 料理名と材料名の条件は、書き方のゆれをそろえてから比べる
+        String keyword = toSearchKey(form.getKeyword());
+        String ingredient = toSearchKey(form.getIngredient());
+        // 食材リストの対応表(例:玉ねぎ → たまねぎ)。材料名で探すときだけ使う
+        Map<String, String> nameTable = (ingredient == null) ? Map.of() : foodService.nameTable();
+        // 探す材料の代表の名前(食材リストになければ null)
+        String foodName = (ingredient == null) ? null : nameTable.get(ingredient);
+
+        List<Recipe> result = new ArrayList<>();
+        for (Recipe recipe : recipes) {
+            if (keyword != null && !matchesName(recipe, keyword)) {
+                continue;
+            }
+            if (ingredient != null && !hasIngredient(recipe, ingredient, foodName, nameTable)) {
+                continue;
+            }
+            result.add(recipe);
+        }
+        return result;
+    }
+
+    // 料理名かよみがなに、探す言葉が入っているか(カタカナとひらがなの違いは気にしない)
+    private boolean matchesName(Recipe recipe, String keyword) {
+        String name = toSearchKey(recipe.getName());
+        String kana = toSearchKey(recipe.getNameKana());
+        return (name != null && name.contains(keyword)) || (kana != null && kana.contains(keyword));
+    }
+
+    // 探す材料がレシピに入っているか
+    // 例:「たまねぎ」で探すと、「玉ねぎ」「玉葱(中)」と書いたレシピも見つかる
+    private boolean hasIngredient(Recipe recipe, String ingredient, String foodName,
+                                  Map<String, String> nameTable) {
+        for (Ingredient row : recipe.getIngredients()) {
+            String key = toSearchKey(row.getName());
+            if (key == null) {
+                continue;
+            }
+            // 名前の一部が同じ(「鶏」で「鶏もも肉」も見つかる)
+            if (key.contains(ingredient)) {
+                return true;
+            }
+            // 食材リストで、同じ食材とされている
+            if (foodName != null && foodName.equals(nameTable.get(key))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 比べるための形にする(カタカナ→ひらがな、全角→半角、英字は小文字)。空なら null
+    private String toSearchKey(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        return IngredientNameNormalizer.key(text).toLowerCase();
     }
 
     // IDを使って、レシピを1件だけ取り出す

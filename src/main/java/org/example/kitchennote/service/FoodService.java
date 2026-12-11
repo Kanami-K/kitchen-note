@@ -72,6 +72,9 @@ public class FoodService {
         if (name == null || name.isBlank()) {
             return "食材の名前を入れてください";
         }
+        if (name.strip().length() > 50) {
+            return "食材の名前は50文字以内で入れてください";
+        }
         // すでに名前か別名で登録されていないか調べる(ジャガイモ と じゃがいも も同じとみなす)
         String already = nameTable().get(IngredientNameNormalizer.key(name));
         if (already != null) {

@@ -29,7 +29,7 @@
             <form class="servings-form" th:action="@{/recipes/{id}(id=${recipe.id})}" method="get">
                 <label for="servings">作る量</label>
                 <span><input type="number" id="servings" name="servings"
-                             th:value="${servings}" min="1" required> 人分</span>
+                             th:value="${servings}" min="1" max="99" required> 人分</span>
                 <button type="submit">計算する</button>
                 <button type="submit" class="button-yellow" th:formaction="@{/menu}" formmethod="post"
                         name="recipeId" th:value="${recipe.id}">今日の献立に追加</button>
