@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
@@ -26,4 +27,8 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
     // お気に入りを、新しく登録した順に5件だけ取り出す
     List<Recipe> findTop5ByFavoriteTrueOrderByCreatedAtDesc();
+
+    // 料理名がぴったり同じレシピを、1件だけ探す(デモの準備で使う)
+    // Optional:見つからないこともある、という入れ物
+    Optional<Recipe> findFirstByName(String name);
 }
