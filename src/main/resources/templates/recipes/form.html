@@ -44,9 +44,10 @@
 
         <!-- 材料と作り方を左右に並べる(スマホでは縦に並ぶ) -->
         <div class="columns">
-            <section>
+            <!-- data-rows="3":最初に見せる欄の数(app.js が使う)。「＋」ボタンで15行まで増やせる -->
+            <section data-rows="3">
                 <h2>材料(1つ以上)</h2>
-                <p class="note">使わない行は空のままで大丈夫です。左の「-」で、A・Bのまとまりを選べます。材料名は、打つと候補が出ます</p>
+                <p class="note">足りないときは「＋ 材料の欄を増やす」を押してください。左の「-」で、A・Bのまとまりを選べます。材料名は、打つと候補が出ます</p>
                 <!-- お助けコメント:分量の書き方 -->
                 <p class="small-note">分量は「大さじ2」「1/2個」「200g」のように、数字と単位で書くと人数に合わせて計算されます</p>
                 <p class="error" th:errors="*{ingredientEntered}">エラー</p>
@@ -54,8 +55,8 @@
                 <datalist id="food-names">
                     <option th:each="foodName : ${foodNames}" th:value="${foodName}"></option>
                 </datalist>
-                <!-- 材料の行を15回くり返す -->
-                <div class="ingredient-row" th:each="row, stat : *{ingredients}">
+                <!-- 材料の行を15回くり返す。data-row:増やしたり隠したりする欄の目印 -->
+                <div class="ingredient-row" th:each="row, stat : *{ingredients}" data-row>
                     <!-- まとまり(A、B…)。レシピで「A」「B」とまとめて書いてある材料に使う -->
                     <select th:field="*{ingredients[__${stat.index}__].groupLabel}"
                             th:aria-label="|まとまり${stat.count}|">
@@ -75,13 +76,15 @@
                     <span class="error" th:errors="*{ingredients[__${stat.index}__].quantity}">エラー</span>
                     <span class="error" th:errors="*{ingredients[__${stat.index}__].groupLabel}">エラー</span>
                 </div>
+                <!-- 欄を増やすボタン。JavaScriptが動くときだけ出す(hidden:最初は隠しておく) -->
+                <button type="button" class="button-white add-row" data-add-row hidden>＋ 材料の欄を増やす</button>
             </section>
-            <section>
+            <section data-rows="3">
                 <h2>作り方(1つ以上)</h2>
-                <p class="note">上から順に番号がつきます</p>
+                <p class="note">上から順に番号がつきます。足りないときは「＋ 作り方の欄を増やす」を押してください</p>
                 <p class="error" th:errors="*{stepEntered}">エラー</p>
                 <!-- 作り方の行を10回くり返す -->
-                <div th:each="row, stat : *{steps}">
+                <div th:each="row, stat : *{steps}" data-row>
                     <div class="step-row">
                         <span class="step-number" th:text="${stat.count}">1</span>
                         <textarea th:field="*{steps[__${stat.index}__].description}"
@@ -89,6 +92,7 @@
                     </div>
                     <span class="error" th:errors="*{steps[__${stat.index}__].description}">エラー</span>
                 </div>
+                <button type="button" class="button-white add-row" data-add-row hidden>＋ 作り方の欄を増やす</button>
             </section>
         </div>
 

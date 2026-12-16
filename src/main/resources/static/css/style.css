@@ -706,3 +706,14 @@ td:not(:first-child) {
     font-size: 13px;
     font-weight: 500;
 }
+
+
+/* ===== 欄を増やすボタン(JavaScript) ===== */
+/* hidden がついたものは、必ず隠す(display:flex などより強くする) */
+[hidden] {
+    display: none !important;
+}
+
+.add-row {
+    margin: 4px 0 8px;
+}
