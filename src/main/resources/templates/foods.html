@@ -48,7 +48,9 @@
                  placeholder="別名なし" th:attr="aria-label=|${food.name}の別名|">
           <button type="submit" class="button-white">保存</button>
         </form>
-        <form th:action="@{/foods/{id}/delete(id=${food.id})}" method="post">
+        <!-- data-confirm:送る前に出す確認のメッセージ(app.js が使う) -->
+        <form th:action="@{/foods/{id}/delete(id=${food.id})}" method="post"
+              th:data-confirm="|「${food.name}」を食材リストから削除していいですか?|">
           <button type="submit" class="button-white food-delete">削除</button>
         </form>
       </li>

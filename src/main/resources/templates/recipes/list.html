@@ -10,7 +10,8 @@
     <p class="message" th:if="${message}" th:text="${message}">メッセージ</p>
 
     <!-- 検索は見るだけなので、GETで送る。条件がURLにつく -->
-    <form class="search" th:action="@{/recipes}" method="get" role="search">
+    <!-- data-auto-search:選ぶ欄やチェックを変えたら、すぐに検索する(app.js が使う) -->
+    <form class="search" th:action="@{/recipes}" method="get" role="search" data-auto-search>
         <div class="field">
             <label for="keyword">料理名</label>
             <input type="text" id="keyword" name="keyword" th:value="${searchForm.keyword}">
