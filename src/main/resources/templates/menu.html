@@ -35,15 +35,22 @@
             <h2>必要な材料</h2>
             <div class="card card-yellow">
                 <table>
-                    <!-- keyが材料名、valueが合計の分量 -->
-                    <tr th:each="entry : ${needed}">
-                        <td th:text="${entry.key}">材料名</td>
-                        <td><strong th:text="${entry.value}">分量</strong></td>
-                    </tr>
+                    <!-- スーパーの売り場ごとにくり返す。group.keyが売り場、group.valueがその売り場の材料 -->
+                    <th:block th:each="group : ${needed}">
+                        <!-- 売り場の見出しの行 -->
+                        <tr class="kind-head">
+                            <td colspan="2"><span class="kind-badge" th:text="${group.key}">野菜</span></td>
+                        </tr>
+                        <!-- entry.keyが材料名、entry.valueが合計の分量 -->
+                        <tr th:each="entry : ${group.value}">
+                            <td th:text="${entry.key}">材料名</td>
+                            <td><strong th:text="${entry.value}">分量</strong></td>
+                        </tr>
+                    </th:block>
                 </table>
             </div>
             <!-- お助けコメント:まとめ方 -->
-            <p class="small-note">同じ材料は合計しています。まとまらないときは<a th:href="@{/foods}">食材リスト</a>で別名を足してください</p>
+            <p class="small-note">同じ材料は合計して、スーパーの売り場ごとに並べています。まとまらないときや「その他」に入ってしまうときは、<a th:href="@{/foods}">食材リスト</a>で別名を足すか、食材を追加してください</p>
         </section>
     </div>
 </main>

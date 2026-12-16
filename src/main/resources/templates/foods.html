@@ -5,7 +5,7 @@
 <header th:replace="~{fragments :: header}"></header>
 <main>
   <h1>食材リスト</h1>
-  <p class="note">ここにある名前と別名は、今日の献立の「必要な材料」で1つにまとめられます。</p>
+  <p class="note">ここにある名前と別名は、今日の献立の「必要な材料」で1つにまとめられ、スーパーの売り場ごとに並びます。</p>
 
   <p class="message" th:if="${message}" th:text="${message}">メッセージ</p>
 
@@ -20,10 +20,10 @@
         <input type="text" id="name" name="name" th:value="${name}" maxlength="50" required>
       </div>
       <div class="field">
-        <label for="kind">種類</label>
+        <label for="kind">売り場</label>
         <select id="kind" name="kind">
           <option th:each="k : ${kinds}" th:value="${k}" th:text="${k}"
-                  th:selected="${k == kind}">野菜</option>
+                  th:selected="${k == kind}">野菜・果物</option>
         </select>
       </div>
       <div class="field food-aliases">
@@ -35,7 +35,7 @@
     </form>
   </section>
 
-  <!-- 種類ごとに並べる(野菜、肉・魚・卵、調味料、その他) -->
+  <!-- 売り場ごとに並べる(野菜・果物、肉、魚、卵・乳製品…) -->
   <section th:each="entry : ${foodsByKind}" th:unless="${entry.value.isEmpty()}">
     <h2 th:text="|${entry.key}(${entry.value.size()})|">野菜</h2>
     <ul class="food-list">

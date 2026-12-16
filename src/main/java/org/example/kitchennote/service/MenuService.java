@@ -36,8 +36,9 @@ public class MenuService {
         return menuItemRepository.findByMenuDateOrderById(LocalDate.now());
     }
 
-    // 献立の料理に必要な材料を、全部まとめる
-    public Map<String, String> calculateNeeded(List<MenuItem> items) {
+    // 献立の料理に必要な材料を、全部まとめて、スーパーの売り場ごとに分ける
+    // 返すもの:売り場 → (材料名 → 合計の分量)。例:野菜・果物 → {じゃがいも → 5個, たまねぎ → 2個}
+    public Map<String, Map<String, String>> calculateNeeded(List<MenuItem> items) {
         // 食材リストの対応表(比べるための形 → 代表の名前)
         Map<String, String> nameTable = foodService.nameTable();
 
@@ -60,11 +61,26 @@ public class MenuService {
             }
         }
 
-        // 2. 集めた分量を、食材ごとに合計する(例:しょうゆ → 大さじ4)
-        Map<String, String> needed = new LinkedHashMap<>();
-        for (Map.Entry<String, List<String>> entry : quantities.entrySet()) {
-            needed.put(displayNames.get(entry.getKey()), quantityCalculator.total(entry.getValue()));
+        // 2. 売り場ごとの入れ物を、食材リストと同じ順番(野菜・果物、肉、魚…)で用意する
+        Map<String, Map<String, String>> needed = new LinkedHashMap<>();
+        for (String kind : FoodService.KINDS) {
+            needed.put(kind, new LinkedHashMap<>());
         }
+
+        // 3. 集めた分量を食材ごとに合計して(例:しょうゆ → 大さじ4)、その食材の売り場の入れ物に入れる
+        // 食材リストにない材料は「その他」に入れる
+        Map<String, String> kindTable = foodService.kindTable();
+        for (Map.Entry<String, List<String>> entry : quantities.entrySet()) {
+            String name = displayNames.get(entry.getKey());
+            String kind = kindTable.getOrDefault(name, "その他");
+            if (!needed.containsKey(kind)) {
+                kind = "その他";
+            }
+            needed.get(kind).put(name, quantityCalculator.total(entry.getValue()));
+        }
+
+        // 4. 材料が1つもない売り場は、表示しないので消す
+        needed.values().removeIf(Map::isEmpty);
         return needed;
     }
 

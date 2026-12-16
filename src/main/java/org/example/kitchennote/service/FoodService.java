@@ -15,8 +15,10 @@ import java.util.Map;
 @Service
 public class FoodService {
 
-    // 食材の種類。画面にはこの順番で並べる
-    public static final List<String> KINDS = List.of("野菜", "肉・魚・卵", "調味料", "その他");
+    // 食材の種類(スーパーの売り場)。画面にはこの順番で並べる
+    // 買い物のときに、売り場ごとにまとめて買えるようにするため
+    public static final List<String> KINDS = List.of(
+            "野菜・果物", "肉", "魚", "卵・乳製品", "豆腐・大豆製品", "缶詰・乾物", "調味料", "その他");
 
     private final FoodRepository foodRepository;
 
@@ -29,7 +31,7 @@ public class FoodService {
         return foodRepository.findAll(Sort.by("kind", "name"));
     }
 
-    // 食材を種類ごとに分けて返す(例:野菜 → [じゃがいも, たまねぎ…])
+    // 食材を売り場ごとに分けて返す(例:野菜・果物 → [じゃがいも, たまねぎ…])
     public Map<String, List<Food>> findAllByKind() {
         // LinkedHashMap:入れた順番(KINDSの順番)を守ってくれる
         Map<String, List<Food>> result = new LinkedHashMap<>();
@@ -37,7 +39,7 @@ public class FoodService {
             result.put(kind, new ArrayList<>());
         }
         for (Food food : foodRepository.findAll(Sort.by("name"))) {
-            // 知らない種類のときは「その他」に入れる
+            // 知らない売り場のときは「その他」に入れる
             String kind = result.containsKey(food.getKind()) ? food.getKind() : "その他";
             result.get(kind).add(food);
         }
@@ -63,6 +65,15 @@ public class FoodService {
                 // 同じ別名がほかの食材にもあれば、先に登録したほうを使う
                 table.putIfAbsent(IngredientNameNormalizer.key(alias), food.getName());
             }
+        }
+        return table;
+    }
+
+    // 代表の名前から、食材の売り場を引ける対応表を作る(例:たまねぎ → 野菜・果物、しょうゆ → 調味料)
+    public Map<String, String> kindTable() {
+        Map<String, String> table = new HashMap<>();
+        for (Food food : foodRepository.findAll()) {
+            table.put(food.getName(), food.getKind());
         }
         return table;
     }
