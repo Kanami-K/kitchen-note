@@ -33,21 +33,23 @@
         <!-- 材料が1つでもあるときだけ表示する -->
         <section th:unless="${needed.isEmpty()}">
             <h2>必要な材料</h2>
-            <div class="card card-yellow">
-                <table>
-                    <!-- スーパーの売り場ごとにくり返す。group.keyが売り場、group.valueがその売り場の材料 -->
-                    <th:block th:each="group : ${needed}">
-                        <!-- 売り場の見出しの行 -->
-                        <tr class="kind-head">
-                            <td colspan="2"><span class="kind-badge" th:text="${group.key}">野菜</span></td>
-                        </tr>
+            <!-- スーパーの売り場ごとに、箱を分けて並べる -->
+            <div class="corner-list">
+                <!-- group.keyが売り場の名前、group.valueがその売り場の材料 -->
+                <div class="card card-yellow" th:each="group : ${needed}">
+                    <h3 class="corner-name">
+                        <span th:text="${group.key}">野菜・果物</span>
+                        <!-- その売り場で買うものの数 -->
+                        <span class="corner-count" th:text="|${group.value.size()}品|">3品</span>
+                    </h3>
+                    <table>
                         <!-- entry.keyが材料名、entry.valueが合計の分量 -->
                         <tr th:each="entry : ${group.value}">
                             <td th:text="${entry.key}">材料名</td>
                             <td><strong th:text="${entry.value}">分量</strong></td>
                         </tr>
-                    </th:block>
-                </table>
+                    </table>
+                </div>
             </div>
             <!-- お助けコメント:まとめ方 -->
             <p class="small-note">同じ材料は合計して、スーパーの売り場ごとに並べています。まとまらないときや「その他」に入ってしまうときは、<a th:href="@{/foods}">食材リスト</a>で別名を足すか、食材を追加してください</p>

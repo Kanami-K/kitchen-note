@@ -669,3 +669,40 @@ td:not(:first-child) {
     font-size: 15px;
     color: #4a6b70;
 }
+
+
+/* ===== 必要な材料:売り場ごとの箱 ===== */
+/* 売り場の箱を、すきまをあけて縦に並べる */
+.corner-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* 売り場の名前(太字で、左にミント色の丸) */
+.corner-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 6px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eedf9c;
+    color: #0b6b66;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.corner-name::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #5cc4b4;
+}
+
+/* 売り場の中の品数(小さく) */
+.corner-count {
+    color: #6b7f7c;
+    font-size: 13px;
+    font-weight: 500;
+}
